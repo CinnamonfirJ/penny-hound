@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p .",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "vercel-out": "node vercel-out.cjs"
   },
   "dependencies": {
     "@clause/core": "0.1.0",

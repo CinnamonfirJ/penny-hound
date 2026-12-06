@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "npm ci --include=dev",
-  "buildCommand": "npm run build -w @clause/web && node -e \"require('fs').cpSync('packages/web/dist','dist',{recursive:true})\"",
+  "buildCommand": "npm run build -w @clause/web && npm run vercel-out -w @clause/web",
   "outputDirectory": "dist",
   "framework": null
 }
