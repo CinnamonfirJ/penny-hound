@@ -158,10 +158,14 @@ export async function createContext(cfg: Config, log: (m: string) => void = cons
   const crank = new Crank(store, settlement, log);
   const accounts = new Accounts(store, cfg, log);
   // PINNED_ACCOUNTS="Name=ck_test_…;Other=ck_test_…" (test networks only): accounts that must survive a lost database.
-  for (const entry of (process.env.PINNED_ACCOUNTS ?? '').split(';').map((e) => e.trim()).filter(Boolean)) {
-    const i = entry.lastIndexOf('=');
-    const a = accounts.pin(entry.slice(0, i), entry.slice(i + 1).trim());
-    log(`accounts: pinned "${a.name}" (wallet ${a.walletAddress})`);
+  // Lenient on purpose (quotes, spaces, a pasted "PINNED_ACCOUNTS=" prefix), and never fatal: a bad entry is logged.
+  for (const { name, key } of parsePinned(process.env.PINNED_ACCOUNTS ?? '')) {
+    try {
+      const a = accounts.pin(name, key);
+      log(`accounts: pinned "${a.name}" (wallet ${a.walletAddress})`);
+    } catch (e: any) {
+      log(`accounts: PINNED_ACCOUNTS entry skipped: ${e?.message ?? e}`);
+    }
   }
 
   return {
@@ -181,4 +185,18 @@ export async function createContext(cfg: Config, log: (m: string) => void = cons
       store.close();
     },
   };
+}
+
+/** Every ck_test_ key in the value, each with the name written before it (default "My workspace"). */
+export function parsePinned(raw: string): { name: string; key: string }[] {
+  const out: { name: string; key: string }[] = [];
+  const re = /ck_test_[0-9a-fA-F]{48}/g;
+  let last = 0;
+  for (let m; (m = re.exec(raw)); last = re.lastIndex) {
+    const before = raw.slice(last, m.index).replace(/^.*PINNED_ACCOUNTS\s*=/s, '');
+    const name = before.replace(/["'`;\s=:]+$/g, '').replace(/^["'`;\s=:,]+/g, '').trim();
+    out.push({ name: name || 'My workspace', key: m[0] });
+  }
+  if (raw.trim() && !out.length) console.warn('PINNED_ACCOUNTS is set but contains no ck_test_ key');
+  return out;
 }

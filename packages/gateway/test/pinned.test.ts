@@ -21,3 +21,14 @@ test('a pinned account comes back with the same key and wallet after the databas
 test('pinned accounts are refused on real-money networks', () => {
   assert.throws(() => new Accounts(new Store(':memory:'), { ...cfg(false), chainId: 1952 } as Config, () => {}).pin('x', key));
 });
+
+test('PINNED_ACCOUNTS parsing tolerates however the value was pasted', async () => {
+  const { parsePinned } = await import('../src/bootstrap.js');
+  const k = 'ck_test_' + 'cd'.repeat(24);
+  for (const raw of [`ClinicCart store=${k}`, `PINNED_ACCOUNTS=ClinicCart store=${k}`, `"ClinicCart store=${k}"`, ` ClinicCart store = ${k}\n`, `ClinicCart store=${k};`]) {
+    assert.deepEqual(parsePinned(raw), [{ name: 'ClinicCart store', key: k }], raw);
+  }
+  assert.deepEqual(parsePinned(`A=${k};B=${k.replace('cd', 'ef')}`).map((p) => p.name), ['A', 'B']);
+  assert.deepEqual(parsePinned(k), [{ name: 'My workspace', key: k }]);
+  assert.deepEqual(parsePinned('garbage'), []);
+});
