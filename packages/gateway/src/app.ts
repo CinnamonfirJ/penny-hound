@@ -169,6 +169,7 @@ export function createApp(ctx: AppContext) {
       },
       verdictSource: settlement.verdictSource,
       disputeWindow: cfg.disputeWindow,
+      settlementFlow: cfg.settlementFlow,
       testToken: cfg.testToken,
       circuits: {
         E: { ...cfg.circuits.E, ...TEMPLATES.E },

@@ -107,6 +107,7 @@ describe('pot flow e2e (hardhat + ClauseEscrow + NetlistProcessor + gateway + se
       DEMO_SELLER_ADMIN_PORT: String(sellerPort + 1),
       CRANK_INTERVAL_MS: '100000',
       DEMO_SLA_SECONDS: '3',
+      SETTLEMENT_FLOW: 'pot',
     } as any);
     cfg.dbPath = ':memory:';
     const feed = RateFeed.fixed({ USD: 1, NGN: 1358.94, EUR: 0.9214, GBP: 0.7881, JPY: 161.16 });

@@ -35,6 +35,8 @@ export interface Settlement {
   domain(): TypedDataDomain;
   balanceOf(account: string, token: string): Promise<bigint>;
   pendingWithdrawal(account: string, token: string): Promise<{ amount: bigint; requestedAt: number }>;
+  /** One call through settleBatch: the circuit's verdict decides pay (1) or refund + bond slash (0) in this tx. */
+  settle(v: SignedVoucher, a: AttestationData): Promise<ResolvedEvent | { skipped: string; txHash: string }>;
   open(v: SignedVoucher): Promise<TxResult>;
   claim(a: AttestationData): Promise<TxResult & { disputeUntil: number }>;
   reportFailure(callId: string, sig: string): Promise<ResolvedEvent>;

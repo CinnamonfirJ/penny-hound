@@ -174,6 +174,8 @@ export interface Receipt {
     claim: { hash: string; url: string | null } | null;
     resolve: { hash: string; url: string | null } | null;
     circuitVerdict: number | null;
+    /** 'circuit': settled by settleBatch, the circuit decided every outcome in one tx. 'pot': open → claim → confirm/dispute. */
+    flow?: 'circuit' | 'pot';
   };
   skipReason: string | null;
   timestamps: { created: number; attested: number | null; settled: number | null };

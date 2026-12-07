@@ -191,9 +191,18 @@ export async function verifyCall(cfg: GatewayConfig, callId: string, receipt?: R
     const gw = receipt.state;
     add('settlement', 'Gateway report matches the chain', gw === status || (gw === 'refunded' && status === 'refunded') ? 'pass' : terminal ? 'fail' : 'info', `Gateway says "${gw}", chain says "${status}".`);
   }
-  const pot = await escrow.getPot(callId).catch(() => null);
+  const rawPot = await escrow.getPot(callId).catch(() => null);
   const paid = events.find((e) => e.name === 'Paid');
   const refunded = events.find((e) => e.name === 'Refunded');
+  // settleBatch (the circuit flow) keeps no pot: the voucher is settled in one transaction, so the locked amount and
+  // buyer come from the receipt's signed voucher and the service from the Paid/Refunded event.
+  const potless = !rawPot || BigInt(rawPot.amount) === 0n;
+  const moved = paid ?? refunded;
+  const pot = potless
+    ? moved && receipt
+      ? { amount: BigInt(receipt.price), buyer: receipt.buyer, serviceId: BigInt(moved.args.serviceId) }
+      : null
+    : rawPot;
   let movement: Verification['movement'] = null;
   if (paid) movement = { kind: 'payment', amount: BigInt(paid.args.amount), fee: BigInt(paid.args.fee), to: paid.args.payee };
   if (refunded) movement = { kind: 'refund', amount: BigInt(refunded.args.amount), fee: 0n, to: refunded.args.buyer };
@@ -201,8 +210,8 @@ export async function verifyCall(cfg: GatewayConfig, callId: string, receipt?: R
   if (movement && pot) {
     const total = movement.amount + movement.fee;
     add('settlement', movement.kind === 'refund' ? 'Refund amount' : 'Payment amount', total === BigInt(pot.amount) ? 'pass' : 'fail',
-      `${movement.kind === 'refund' ? 'Refunded' : 'Paid'} ${movement.amount} base units${movement.fee ? ` + ${movement.fee} fee` : ''} to ${movement.to}; the pot locked ${pot.amount}.`);
-    if (movement.kind === 'refund') add('settlement', 'Refund went to the buyer', movement.to.toLowerCase() === String(pot.buyer).toLowerCase() ? 'pass' : 'fail', `Pot buyer ${pot.buyer}.`);
+      `${movement.kind === 'refund' ? 'Refunded' : 'Paid'} ${movement.amount} base units${movement.fee ? ` + ${movement.fee} fee` : ''} to ${movement.to}; ${potless ? 'the signed voucher priced the call at' : 'the pot locked'} ${pot.amount}.`);
+    if (movement.kind === 'refund') add('settlement', 'Refund went to the buyer', movement.to.toLowerCase() === String(pot.buyer).toLowerCase() ? 'pass' : 'fail', `${potless ? 'Voucher' : 'Pot'} buyer ${pot.buyer}.`);
     if (movement.kind === 'refund') add('settlement', 'Seller was not paid', paid ? 'fail' : 'pass', paid ? 'A Paid event exists.' : 'No Paid event for this call.');
     if (movement.kind === 'refund') {
       const slash = events.find((e) => e.name === 'Slashed');
@@ -232,7 +241,7 @@ export async function verifyCall(cfg: GatewayConfig, callId: string, receipt?: R
         ? 'Not needed: the failure was signed (by the seller, or by the gateway because the seller never answered), which can only refund.'
         : resolution === 'buyer-confirmed' || resolution === 'window-elapsed'
           ? 'Not needed: the buyer accepted the delivery (confirmed, or did not dispute in time).'
-          : 'No circuit has run for this call (yet).');
+          : 'No Adjudicated event for this call (yet).');
   } else {
     circuit.input = adj.args.input;
     circuit.verdict = Number(adj.args.verdict);

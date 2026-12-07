@@ -31,7 +31,7 @@ export interface PaymentRequirements {
   resource: string;
   description: string;
   mimeType: string;
-  extra: { settlement: 'escrow-pot'; disputeWindow: number; deviation: string };
+  extra: { settlement: 'escrow-pot' | 'circuit'; disputeWindow: number; deviation: string };
 }
 
 export interface ClauseExtension {

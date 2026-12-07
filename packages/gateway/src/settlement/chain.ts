@@ -6,7 +6,7 @@
  * and a call that reverts at gas estimation consumes none (the next send re-reads the chain's count).
  */
 import { Contract, JsonRpcProvider, Wallet, type Log, type TransactionReceipt, type TypedDataDomain } from 'ethers';
-import { CLAUSE_ESCROW_ABI, clauseDomain, RESOLUTIONS, type AttestationData, type SignedVoucher } from '@clause/core';
+import { CLAUSE_ESCROW_ABI, clauseDomain, RESOLUTIONS, SKIP_REASONS, type AttestationData, type SignedVoucher } from '@clause/core';
 import type { ServiceRow } from '../db.js';
 import { ChainError, type PotView, type ResolvedEvent, type Settlement } from './types.js';
 
@@ -187,6 +187,28 @@ export class ChainSettlement implements Settlement {
   async pendingWithdrawal(account: string, token: string) {
     const [amount, requestedAt] = await this.escrow.pendingWithdrawal(account, token);
     return { amount: BigInt(amount), requestedAt: Number(requestedAt) };
+  }
+
+  async settle(v: SignedVoucher, a: AttestationData) {
+    const rc = await this.send('settleBatch', [[voucherTuple(v)], [attestationTuple(a)]]);
+    const id = v.callId.toLowerCase();
+    let ev: ResolvedEvent | null = null;
+    for (const log of rc.logs) {
+      let p;
+      try {
+        p = this.escrow.interface.parseLog(log);
+      } catch {
+        continue;
+      }
+      if (!p || String(p.args.callId).toLowerCase() !== id) continue;
+      if (p.name === 'Skipped') return { skipped: SKIP_REASONS[Number(p.args.reason)] ?? `reason ${p.args.reason}`, txHash: rc.hash };
+      if (p.name === 'Adjudicated') {
+        const verdict = Number(p.args.verdict) === 1 ? 1 : 0;
+        ev = { callId: id, resolution: verdict === 1 ? 'circuit-paid' : 'circuit-refunded', txHash: rc.hash, verdict, inputHex: p.args.input };
+      }
+    }
+    if (!ev) throw new ChainError('no Adjudicated event in the receipt', 'no-event');
+    return ev;
   }
 
   async open(v: SignedVoucher) {

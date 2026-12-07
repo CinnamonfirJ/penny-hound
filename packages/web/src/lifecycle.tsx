@@ -24,10 +24,46 @@ const RESOLUTION_TEXT: Record<string, string> = {
   'dispute-rejected': 'The buyer disputed; the circuit returned 1 → seller paid',
   'window-elapsed': 'The buyer stayed silent until the dispute window closed → seller paid',
   unreported: 'No receipt before the voucher expired → refunded',
+  'circuit-paid': 'The circuit returned 1 → seller paid, in the same transaction',
+  'circuit-refunded': 'The circuit returned 0 → refunded, in the same transaction',
 };
+
+/** settleBatch: voucher, evidence and the circuit's verdict go on-chain in one transaction; no pot, no buyer step. */
+function circuitSteps(r: Receipt): Step[] {
+  const p = r.pot;
+  const delivered = r.delivery.status === 200;
+  const failed = r.delivery.status !== null && !delivered;
+  const resolved = r.state === 'paid' || r.state === 'refunded';
+  const v = p?.circuitVerdict;
+  return [
+    { title: 'Quote sealed', state: r.quote ? 'done' : 'pending', detail: r.quote ? `Plaintext quote + sealed hash ${short(r.quote.sealedHash, 6, 4)}; the agent read the value before paying.` : '—' },
+    { title: 'Voucher signed', state: r.signatures.voucher.valid ? 'done' : 'fail', detail: `EIP-712 voucher signed by the buyer ${short(r.buyer)} (terms can't change after this).` },
+    {
+      title: 'Seller delivery',
+      state: delivered ? 'done' : failed ? 'fail' : 'pending',
+      detail: delivered ? 'Delivered and signed by the seller.' : failed ? `${r.delivery.failureReason ?? 'No usable delivery'}; the gateway attests no delivery, and the circuit decides that too.` : 'Waiting for the seller.',
+    },
+    {
+      title: 'Circuit verdict, on-chain',
+      state: v === null || v === undefined ? (r.outcome === 'not-charged' ? 'skip' : 'pending') : 'done',
+      detail:
+        v === null || v === undefined
+          ? r.outcome === 'not-charged' ? 'Nothing was settled.' : 'Waiting for settlement.'
+          : `ClauseEscrow.settleBatch called eval() on the 41 bytes → ${v} (${v === 1 ? 'pay' : 'refund'}). Every outcome goes through this step.`,
+      tx: p?.resolve,
+    },
+    {
+      title: r.state === 'refunded' ? 'Refund confirmed' : r.state === 'paid' ? 'Seller payment confirmed' : 'Settlement',
+      state: resolved ? 'done' : r.outcome === 'not-charged' ? 'skip' : 'pending',
+      detail: resolved ? RESOLUTION_TEXT[p?.resolution ?? ''] ?? `Final state: ${r.state}.` : r.outcome === 'not-charged' ? 'Nothing to settle.' : 'Not settled yet.',
+      tx: p?.resolve,
+    },
+  ];
+}
 
 /** The ten stages of one paid call, derived from the receipt (which the Verify page then checks against the chain). */
 export function lifecycleSteps(r: Receipt): Step[] {
+  if (r.pot?.flow === 'circuit' || r.pot?.resolution?.startsWith('circuit-')) return circuitSteps(r);
   const p = r.pot;
   const delivered = r.delivery.status === 200;
   const failed = r.delivery.status !== null && !delivered;

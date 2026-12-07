@@ -56,6 +56,8 @@ export interface Config {
   erc8183: { acp: string; evaluator: string; feeBps: number; demo?: { jobs: { jobId: string; label: string; txs: Record<string, string> }[] } } | null;
   /** Seconds the buyer has to confirm or dispute after the seller claims success (from the escrow). */
   disputeWindow: number;
+  /** 'circuit': every call settles through settleBatch, so the circuit decides each outcome. 'pot': the older open/claim/dispute flow. */
+  settlementFlow: 'circuit' | 'pot';
   testToken: boolean;
   circuits: { E: CircuitConfig; B: CircuitConfig };
   demo: {
@@ -153,6 +155,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     explorerUrl: (env.EXPLORER_URL || EXPLORER[chainId] || '').replace(/\/$/, ''),
     erc8183: dep.erc8183?.acp && dep.erc8183?.evaluator ? dep.erc8183 : null,
     disputeWindow: num(dep.disputeWindow, 900),
+    settlementFlow: env.SETTLEMENT_FLOW === 'pot' ? 'pot' : 'circuit',
     testToken: !!dep.testToken,
     circuits: {
       E: { circuitId: cE, processor, tapeoutUrl: env.TAPEOUT_URL_E || '', status: circuitStatus(cE) },

@@ -18,6 +18,11 @@ function headline(r: Receipt) {
   const failed = r.evaluation?.clauses.find((c) => !c.pass);
   const reason = failed ? { label: FAIL_PHRASE[failed.key] ?? failed.label } : undefined;
   const res = r.pot?.resolution;
+  if (res === 'circuit-paid') return { cls: 'pay', big: '1', title: 'Paid: the circuit returned 1', sub: 'Every clause held. ClauseEscrow ran the circuit on the delivery evidence and paid the seller in the same transaction.' };
+  if (res === 'circuit-refunded')
+    return r.delivery.status === 200
+      ? { cls: 'refund', big: '0', title: 'Refunded: the circuit returned 0', sub: `The seller signed this delivery as a success, but the circuit found ${reason?.label ?? 'a broken clause'} → refunded in the same transaction.` }
+      : { cls: 'refund', big: '0', title: 'Refunded: the API did not deliver', sub: `${capitalize(r.delivery.failureReason ?? 'the call failed')}. The gateway attested no delivery, and the circuit returned 0 → refunded in the same transaction.` };
   if (r.outcome === 'paid') {
     if (res === 'dispute-rejected') return { cls: 'pay', big: '1', title: 'Paid: the circuit rejected the dispute', sub: 'The buyer disputed, but every clause held, so the on-chain circuit returned 1 and the escrow paid the seller.' };
     if (res === 'window-elapsed') return { cls: 'pay', big: '1', title: 'Paid: no dispute in time', sub: 'The seller claimed success and the buyer did not dispute before the window closed, so the escrow paid the seller.' };
@@ -81,7 +86,7 @@ export function ReceiptPage({ callId }: { callId: string }) {
     <div className="stack">
       <div className="page-head" style={{ marginBottom: 8 }}>
         <div>
-          <div className="eyebrow">§ Receipt · on-chain escrow pot</div>
+          <div className="eyebrow">§ Receipt · {data.pot?.flow === 'circuit' ? 'settled by the on-chain circuit' : 'on-chain escrow pot'}</div>
           <h1 className="mono" style={{ fontSize: 'clamp(16px, 2.4vw, 22px)', wordBreak: 'break-all' }}>{data.callId}</h1>
         </div>
         <div className="row">
@@ -133,8 +138,15 @@ export function ReceiptPage({ callId }: { callId: string }) {
             <dd className="addr">{data.service.processor}</dd>
             <dt>Circuit verdict</dt>
             <dd>
-              {data.pot?.disputed ? (data.pot.circuitVerdict ?? '…') : <span className="muted">not evaluated (no dispute)</span>}{' '}
-              {data.pot?.disputed && <span className="muted small">({data.verdictSource})</span>}
+              {data.pot?.circuitVerdict !== null && data.pot?.circuitVerdict !== undefined ? (
+                <>
+                  <b>{data.pot.circuitVerdict}</b> <span className="muted small">(eval() on-chain · {data.verdictSource})</span>
+                </>
+              ) : data.pot?.disputed ? (
+                '…'
+              ) : (
+                <span className="muted">not evaluated (no dispute)</span>
+              )}
             </dd>
             <dt>Resolution</dt>
             <dd>{data.pot?.resolution ?? <span className="muted">not resolved yet</span>}</dd>
@@ -175,7 +187,7 @@ export function ReceiptPage({ callId }: { callId: string }) {
           {data.evaluation ? <ClauseList clauses={data.evaluation.clauses} /> : <p className="muted">No delivery has been attested yet.</p>}
           {data.evaluation && (
             <p className="tiny muted" style={{ marginTop: 10 }}>
-              Explanation from the PennyHound reference model of the rule.{' '}
+              Clause-by-clause explanation, computed in your browser from the same rule (the settled verdict above came from eval() on-chain).{' '}
               {data.verdict !== null && data.verdict !== data.evaluation.verdict && <b style={{ color: 'var(--refund)' }}>It disagrees with the settled verdict. Report this.</b>}
             </p>
           )}

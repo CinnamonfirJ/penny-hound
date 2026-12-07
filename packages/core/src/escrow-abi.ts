@@ -105,7 +105,9 @@ export const RESOLUTIONS = [
   'window-elapsed',
   'unreported',
 ] as const;
-export type Resolution = (typeof RESOLUTIONS)[number];
+/** settleBatch has no pot: the circuit's verdict in the same transaction decides. Gateway-side names, not in the contract's enum. */
+export const CIRCUIT_RESOLUTIONS = ['circuit-paid', 'circuit-refunded'] as const;
+export type Resolution = (typeof RESOLUTIONS)[number] | (typeof CIRCUIT_RESOLUTIONS)[number];
 
 export const NETLIST_PROCESSOR_ABI = [
   'function register(bytes gates, uint32 output, string label) returns (uint256 circuitId)',

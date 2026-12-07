@@ -31,13 +31,16 @@ export function describeCall(c: CallRow, price: string) {
   let summary: string;
   if (c.state === 'paid') {
     outcome = 'paid';
-    summary = r === 'dispute-rejected' ? 'Disputed, but the data matched the promise — paid' : r === 'window-elapsed' ? 'Delivered — paid' : 'Delivered as promised — paid';
+    summary =
+      r === 'dispute-rejected' ? 'Disputed, but the data matched the promise — paid' : r === 'circuit-paid' ? 'The circuit checked the delivery: as promised — paid' : r === 'window-elapsed' ? 'Delivered — paid' : 'Delivered as promised — paid';
   } else if (c.state === 'refunded' || c.state === 'reclaimed') {
     outcome = 'refunded';
     summary =
-      r === 'dispute-refunded'
-        ? 'The data broke the promise — refunded'
-        : r === 'seller-failed'
+      r === 'dispute-refunded' || (r === 'circuit-refunded' && c.attestation?.statusOK)
+        ? 'The data broke the promise — the circuit refunded you'
+        : r === 'circuit-refunded'
+          ? 'The API did not deliver — the circuit refunded you'
+          : r === 'seller-failed'
           ? 'The API reported a failure — refunded'
           : r === 'gateway-failed'
             ? 'The API did not respond — refunded'
@@ -256,8 +259,11 @@ export function mountAccountRoutes(app: Express, ctx: AppContext) {
     }
 
     const resolution = r.decision?.payment?.resolution ?? r.payment.resolution;
-    const paid = resolution === 'buyer-confirmed' || resolution === 'window-elapsed' || resolution === 'dispute-rejected';
-    const refunded = resolution === 'seller-failed' || resolution === 'gateway-failed' || resolution === 'dispute-refunded' || resolution === 'unreported';
+    const paid = resolution === 'buyer-confirmed' || resolution === 'window-elapsed' || resolution === 'dispute-rejected' || resolution === 'circuit-paid';
+    const refunded =
+      resolution === 'seller-failed' || resolution === 'gateway-failed' || resolution === 'dispute-refunded' || resolution === 'unreported' || resolution === 'circuit-refunded';
+    // Circuit flow: a refund of something the seller did deliver means the data broke its promise.
+    const brokePromise = resolution === 'dispute-refunded' || (resolution === 'circuit-refunded' && r.status !== 502);
     const outcome: Outcome = paid ? 'paid' : refunded ? 'refunded' : 'pending';
     res.setHeader('X-PennyHound-Outcome', outcome);
     res.setHeader('X-PennyHound-Charged', paid ? service.price : '0');
@@ -268,7 +274,7 @@ export function mountAccountRoutes(app: Express, ctx: AppContext) {
     }
     if (refunded) {
       const why =
-        resolution === 'dispute-refunded'
+        brokePromise
           ? `The API returned data that broke its promise (${r.decision?.check.problems[0] ?? 'did not match the quote'}).`
           : resolution === 'seller-failed'
             ? 'The API reported that it failed.'

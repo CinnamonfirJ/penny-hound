@@ -393,7 +393,7 @@ export class Store {
   }
   /** Idempotent: a pot resolves once; later reports of the same resolution change nothing. */
   markResolved(callId: string, r: { resolution: Resolution; txHash: string | null; verdict?: number; inputHex?: string }) {
-    const paid = r.resolution === 'buyer-confirmed' || r.resolution === 'dispute-rejected' || r.resolution === 'window-elapsed';
+    const paid = r.resolution === 'buyer-confirmed' || r.resolution === 'dispute-rejected' || r.resolution === 'window-elapsed' || r.resolution === 'circuit-paid';
     const disputed = r.resolution === 'dispute-refunded' || r.resolution === 'dispute-rejected';
     this.db
       .prepare(

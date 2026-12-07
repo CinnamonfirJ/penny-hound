@@ -214,7 +214,7 @@ export class Gateway {
           resource,
           description: `${service.name} — refund-protected by PennyHound (Template ${service.template})`,
           mimeType: 'application/json',
-          extra: { settlement: 'escrow-pot', disputeWindow: this.cfg.disputeWindow, deviation: X402_DEVIATION_NOTE },
+          extra: { settlement: this.cfg.settlementFlow === 'circuit' ? 'circuit' : 'escrow-pot', disputeWindow: this.cfg.disputeWindow, deviation: X402_DEVIATION_NOTE },
         },
       ],
       extensions: { clause: ext },
@@ -282,8 +282,9 @@ export class Gateway {
       throw e;
     }
 
-    // Step 1 — the buyer pays into the pot: lock the price on-chain before the seller does any work.
-    try {
+    // Step 1 (pot flow) — the buyer pays into the pot: lock the price on-chain before the seller does any work.
+    // Circuit flow: nothing moves yet; the reservation above holds the price off-chain and settleBatch debits it.
+    if (this.cfg.settlementFlow === 'pot') try {
       const { txHash } = await this.settlement.open(v);
       this.store.markOpen(v.callId, txHash);
     } catch (e: any) {
@@ -344,7 +345,11 @@ export class Gateway {
       inputHex: bytesToHex(input),
     });
 
-    if (delivered) {
+    if (this.cfg.settlementFlow === 'circuit') {
+      // Every outcome is the circuit's verdict: settleBatch evaluates the 41 bytes on the service's processor and
+      // pays the seller (1) or refunds the buyer and slashes the bond (0), in this one transaction.
+      await this.settleByCircuit(v, attestation);
+    } else if (delivered) {
       // Success: put the seller's signed receipt on-chain. The dispute window starts now.
       try {
         const { txHash, disputeUntil } = await this.settlement.claim(attestation);
@@ -360,6 +365,21 @@ export class Gateway {
       await this.fail(v.callId, sellerFailureSig, failureReason!);
     }
     return this.responseFor(this.store.getCall(v.callId)!);
+  }
+
+  private async settleByCircuit(v: SignedVoucher, a: AttestationData) {
+    try {
+      const r = await this.settlement.settle(v, a);
+      if ('skipped' in r) {
+        // The escrow refused to settle this call (nothing moved: the price never left the buyer's balance).
+        this.store.markError(v.callId, `not settled: ${r.skipped}`);
+        return;
+      }
+      this.store.markResolved(v.callId, r);
+    } catch (e: any) {
+      const reason = e instanceof ChainError ? e.reason : String(e?.message ?? e);
+      this.store.markError(v.callId, `settlement failed: ${reason} (nothing was charged)`);
+    }
   }
 
   /** Refund a pot now: the seller's Failure signature when it gave one, otherwise the gateway's. */
@@ -521,8 +541,9 @@ export class Gateway {
         open: tx(call.openTx),
         claim: tx(call.claimTx),
         resolve: tx(call.settleTx),
-        /** On a dispute this is the circuit's on-chain verdict; otherwise no circuit ran. */
-        circuitVerdict: call.disputed ? call.verdict : null,
+        /** The circuit's on-chain verdict: every call in the circuit flow, a dispute in the pot flow; otherwise null. */
+        circuitVerdict: call.disputed || call.resolution === 'circuit-paid' || call.resolution === 'circuit-refunded' ? call.verdict : null,
+        flow: this.cfg.settlementFlow,
         confirmURL: this.callUrl(callId, 'confirm'),
         disputeURL: this.callUrl(callId, 'dispute'),
       },
