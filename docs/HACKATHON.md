@@ -34,10 +34,11 @@ Built with x402, X Layer, TapeOut circuits (TAP-02 format) and native USDC. Live
 
 | What | Link |
 |---|---|
-| PennyHound app: try it free (X Layer testnet, free test credit) | https://pennyhound.vercel.app |
+| PennyHound app: try it free (X Layer testnet, free test credit) | https://www.pennyhound.live (also https://pennyhound.vercel.app) |
 | PennyHound app: mainnet (real USDC; check and verify mainnet calls) | https://pennyhound-mainnet.onrender.com |
 | ClinicCart, a medical-supply store that checks factory-direct orders through PennyHound | https://cliniccart.pxxl.click |
 | Source code | https://github.com/CinnamonfirJ/penny-hound |
+| Demo video | https://youtu.be/IHkISnZFbRI |
 
 ## TapeOut ecosystem features used
 

@@ -189,7 +189,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     voucherTtlSeconds: Math.min(num(env.VOUCHER_TTL_SECONDS, 120), 600),
     allowPrivateUpstreams: (env.ALLOW_PRIVATE_UPSTREAMS ?? (env.NODE_ENV === 'production' ? 'false' : 'true')) === 'true',
     serveWebDist,
-    siteUrl: (env.SITE_URL || (env.WEB_URL && env.WEB_URL !== env.RENDER_EXTERNAL_URL ? env.WEB_URL : '') || 'https://pennyhound.vercel.app').replace(/\/$/, ''),
+    siteUrl: (env.SITE_URL || (env.WEB_URL && env.WEB_URL !== env.RENDER_EXTERNAL_URL ? env.WEB_URL : '') || 'https://www.pennyhound.live').replace(/\/$/, ''),
     crankToken: env.CRANK_TOKEN || undefined,
   };
 }

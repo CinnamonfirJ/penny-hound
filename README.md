@@ -21,8 +21,9 @@ Built with x402, X Layer, TapeOut circuits (TAP-02) and native USDC. **Live on X
 
 | | |
 |---|---|
-| **App: try it free (testnet)** | https://pennyhound.vercel.app, with free test credit on X Layer testnet |
+| **App: try it free (testnet)** | https://www.pennyhound.live (also https://pennyhound.vercel.app), with free test credit on X Layer testnet |
 | **App: mainnet** | https://pennyhound-mainnet.onrender.com, with real USDC on X Layer mainnet; receipts and Verify read mainnet |
+| **Demo video** | https://youtu.be/IHkISnZFbRI |
 | **Demo store using PennyHound** | https://cliniccart.pxxl.click (ClinicCart, medical supplies) |
 | **TapeOut processor** (X Layer 196) | [`0x9e2849c04a513fe64db07521cbe52d078d905c0e`](https://www.okx.com/web3/explorer/xlayer/address/0x9e2849c04a513fe64db07521cbe52d078d905c0e) |
 | **Circuit IDs** | **14** (Template E, exact document, 984 gates) · **15** (Template B, value within tolerance, 1,566 gates) |
