@@ -1,6 +1,6 @@
 # PennyHound: 2:25 demo script (ClinicCart, X Layer mainnet)
 
-About 325 words. At a relaxed, conversational pace that's about 2:10 of speech, and about 2:25 with short pauses. That leaves 5 seconds of room under 2:30.
+About 330 words. At a relaxed, conversational pace that's about 2:10 of speech, and about 2:25 with short pauses. That leaves 5 seconds of room under 2:30.
 
 **How to read it:** talk to one person, not to a room. Contractions are fine, and so is a small "um". Leave about one second between blocks; I cut on those pauses. If you fluff a line, pause and say the whole block again.
 
@@ -10,16 +10,16 @@ About 325 words. At a relaxed, conversational pace that's about 2:10 of speech, 
 > Hey everyone, this is PennyHound. This AI buyer was about to spend nineteen hundred dollars on medical gloves. It didn't, and I'll show you why.
 
 **[P · Slide: the problem]** *≈ 15 s*
-> So, AI agents pay for things on their own now, with x402. And x402 proves you paid. It never proves you got what you paid for. So one bad one-cent answer can wreck a nineteen-hundred-dollar order, and nobody's watching.
+> AI agents pay for things on their own now, with x402. And x402 proves you paid. It never proves you got what you paid for. So one bad one-cent answer can wreck a nineteen-hundred-dollar order, and nobody's watching.
 
 **[R · Research papers]** *≈ 6 s*
-> And this is real. A May 2026 paper found five ways agents pay and still get nothing.
+> A May 2026 paper found five ways agents pay and still get nothing.
 
 **[S · Slide: how it works, TapeOut + X Layer]** *≈ 22 s*
-> Here's what PennyHound does. Every payment waits in escrow on X Layer until the data is checked. And the check isn't our server. It's a TapeOut circuit, live on X Layer, that anyone can run. It compares what was promised with what was delivered and returns one bit. One pays the seller. Zero refunds the buyer. Same transaction.
+> With PennyHound, every payment waits in escrow on X Layer until the data is checked. And the check isn't our server. It's a TapeOut circuit, live on X Layer, that anyone can run. It compares what was promised with what was delivered and returns one bit. One pays the seller. Zero refunds the buyer. Same transaction.
 
 **[C1 · ClinicCart: the order]** *≈ 11 s*
-> Okay, let's see it. This is ClinicCart, a medical supplier. An AI assistant is ordering two hundred boxes of gloves, nineteen hundred dollars. First, ClinicCart buys three facts through PennyHound, a cent each.
+> This is ClinicCart, a medical supplier. An AI assistant is ordering two hundred boxes of gloves, nineteen hundred dollars. First, ClinicCart buys three facts through PennyHound, a cent each.
 
 **[C2 · The three checks]** *≈ 18 s*
 > The exchange rate comes back on time and in range. The circuit says one, so the seller's paid. The batch certificate is signed as delivered, but it's not the document the seller sealed. Zero. Refunded. Then the duty API crashes mid-call. Zero again. Refunded.
@@ -34,7 +34,7 @@ About 325 words. At a relaxed, conversational pace that's about 2:10 of speech, 
 > Or check it yourself. Paste a call ID, and your browser reads X Layer directly, not our server. All green.
 
 **[C4 · Second run: order confirmed]** *≈ 6 s*
-> Second run, healthy sellers. Three ones, sellers paid, track records up, order placed.
+> Second run, healthy sellers. Three ones, sellers paid, order placed.
 
 **[N · What's next]** *≈ 5 s*
 > PennyHound is live on X Layer mainnet today. Next up, pilots with procurement teams.
@@ -70,7 +70,7 @@ About 325 words. At a relaxed, conversational pace that's about 2:10 of speech, 
 - **Named TapeOut and X Layer** where your draft said "a public rule", in S, X, V and N.
 - **"The cost: three cents" became "for one cent".** Two of the three cents are refunded, so the true cost is one cent.
 - **Dropped "plus a penalty from the seller's deposit" and "deposit paid out".** No bonds are posted on mainnet services 7 and 8. If you post bonds before recording, add "plus a penalty from the seller's bond" after "Refunded" in C2. That adds about 2 seconds.
-- **Made it conversational:** "So", "Okay, let's see it", "But don't take my word for it", and shorter sentences.
+- **Made it conversational:** "So", "But don't take my word for it", and shorter sentences.
 
 ## Footage notes
 
