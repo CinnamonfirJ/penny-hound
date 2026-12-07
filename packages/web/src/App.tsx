@@ -30,7 +30,7 @@ const NAV = [
 const TITLES: Record<string, string> = {
   '/': 'PennyHound — stop paying for API calls that fail',
   '/how-it-works': 'How it works · PennyHound',
-  '/sandbox': 'Live demo · PennyHound',
+  '/sandbox': 'Playground · PennyHound',
   '/apis': 'APIs · PennyHound',
   '/developers': 'Developers · PennyHound',
   '/get-started': 'Get started · PennyHound',
@@ -150,7 +150,7 @@ export function App() {
             <nav className="foot-links" aria-label="Developers">
               <b>Developers</b>
               <a href="#/how-it-works">How it works</a>
-              <a href="#/sandbox">Live demo</a>
+              <a href="#/sandbox">Playground</a>
               <a href="#/verify">Verify on-chain</a>
               <a href="#/agent-jobs">Agent jobs (ERC-8183)</a>
               <a href="#/sellers">Sell your API</a>

@@ -1,3 +1,4 @@
+import { AddressChip } from '../../components';
 import type { Me } from '../../lib/session';
 import { CallList, Money, useMyCalls } from './shared';
 import { Rolling } from '../../lib/motion';
@@ -16,6 +17,7 @@ export function Dashboard({ me }: { me: Me }) {
       <div className="app-head">
         <div>
           <h1>Hi, {me.account.name}</h1>
+          <AddressChip address={me.account.wallet} label="Wallet address" />
           <p>You only pay for calls that deliver. Everything else comes back automatically.</p>
         </div>
         <a className="btn" href="#/app/apis">

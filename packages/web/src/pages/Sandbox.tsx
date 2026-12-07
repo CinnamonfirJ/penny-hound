@@ -261,7 +261,7 @@ export function Sandbox() {
                   )}
                 </div>
                 <p className="small muted" style={{ margin: '4px 0 10px' }}>
-                  Demo agent <span className="addr">{short(agent.address)}</span>. Its key lives only in this browser.
+                  Test agent <span className="addr">{short(agent.address)}</span>. Its key lives only in this browser.
                 </p>
                 <button className="btn block" onClick={fund} disabled={busy === 'fund' || (acct ? BigInt(acct.balance) >= BigInt(cfg?.demo.fundAmount ?? '0') * 3n : false)}>
                   {busy === 'fund' ? 'Depositing…' : `${funded ? 'Top up' : 'Deposit'} ${formatAmount(cfg?.demo.fundAmount ?? '1000000', dec, 2)} ${sym} into escrow`}
@@ -321,14 +321,14 @@ export function Sandbox() {
                       ))}
                     </select>
                   </label>
-                  <p className="tiny muted">Scoped to your demo session, so other visitors' sellers stay up.</p>
+                  <p className="tiny muted">Scoped to your session, so other visitors' sellers stay up.</p>
                 </div>
               </li>
             </ol>
           </section>
           <div className="row">
             <button className="btn sm ghost" onClick={newAgent} disabled={running}>
-              New demo agent
+              New test agent
             </button>
             <a className="btn sm ghost" href="#/rules">
               Rule tester

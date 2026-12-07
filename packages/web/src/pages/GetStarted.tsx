@@ -156,7 +156,7 @@ export function GetStarted() {
                 </div>
               </div>
             ) : (
-              <div className="notice">There's no demo API on this network. Head to your dashboard to pick an API.</div>
+              <div className="notice">There's no starter API on this network. Head to your dashboard to pick an API.</div>
             )}
             <button className="btn big block" style={{ marginTop: 20 }} onClick={() => navigate('/app')}>
               Go to my dashboard

@@ -31,7 +31,7 @@ export function Apis({ me, onCall, initial }: { me: Me; onCall: () => void; init
             <div className="api-card" key={s.id} data-testid="api-card">
               <div className="spread">
                 <h3>{s.name}</h3>
-                {s.source === 'demo' ? <span className="badge-test">Demo</span> : <span className="badge-live">Live</span>}
+                {s.source === 'demo' ? <span className="badge-live">Featured</span> : <span className="badge-live">Live</span>}
               </div>
               <div className="small muted">{s.description}</div>
               <div className="promise">{plainPromise(s)}</div>

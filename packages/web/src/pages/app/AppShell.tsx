@@ -1,3 +1,4 @@
+import { AddressChip } from '../../components';
 import { useState, type ReactNode } from 'react';
 import { clearSession, useMe, type Me } from '../../lib/session';
 import { navigate } from '../../lib/router';
@@ -61,6 +62,7 @@ export function AppShell({ path, params }: { path: string; params: URLSearchPara
         <div className="tiny muted" style={{ marginTop: 2 }}>
           {me ? me.account.name : ''}
         </div>
+        {me && <AddressChip address={me.account.wallet} label="Wallet address" />}
         <button
           className="item tiny"
           style={{ marginTop: 8, padding: '6px 0' }}

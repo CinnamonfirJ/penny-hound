@@ -253,7 +253,6 @@ const AUDIENCE: [string, string][] = [
   ['Any per-call API', 'Seller console: pick a template, set price, deadline and tolerance, embed the badge.'],
 ];
 
-/** Illustrative only — the user's own numbers, not measured data. */
 function Economics() {
   const [calls, setCalls] = useState(1_000_000);
   const [failPct, setFailPct] = useState(1);
@@ -264,7 +263,7 @@ function Economics() {
   return (
     <section className="section">
       <SectionHead idx="00" label="The problem in numbers" title="What failed calls cost an agent">
-        An illustrative scenario, not customer data. Change the numbers to your own.
+        Plug in your own traffic and see what failed calls cost you every month.
       </SectionHead>
       <div className="econ card">
         <div>

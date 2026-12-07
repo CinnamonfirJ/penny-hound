@@ -351,7 +351,8 @@ describe('pot flow e2e (hardhat + ClauseEscrow + NetlistProcessor + gateway + se
     const first = await signIn();
     assert.equal(first.status, 200, JSON.stringify(first.json));
     assert.match(first.json.apiKey, /^ck_test_/, 'first sign-in creates the account and its API key');
-    assert.equal(first.json.account.ownerAddress, owner.address.toLowerCase());
+    assert.equal(first.json.account.ownerAddress, owner.address);
+    assert.match(first.json.account.name, /^[A-Z][a-z]+ [A-Z][a-z]+$/, 'wallet sign-ups get a dog-breed name');
     const second = await signIn();
     assert.equal(second.json.account.id, first.json.account.id);
     assert.equal(second.json.apiKey, null, 'the key is only shown once');

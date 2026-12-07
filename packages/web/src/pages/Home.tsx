@@ -1,9 +1,6 @@
 import { Fragment, useState, type CSSProperties } from 'react';
-import { Arrive, Rolling, useSineLoop } from '../lib/motion';
+import { Arrive, useSineLoop } from '../lib/motion';
 import { useSignedIn } from '../lib/session';
-import { useApi, useConfig } from '../lib/hooks';
-import type { Stats } from '../lib/api';
-import { formatAmount } from '../lib/format';
 import { Hound } from '../ui/Brand';
 
 // Decided once per page load (React's dev double-render must not read the flag twice).
@@ -25,11 +22,6 @@ const HEADLINE = ['Pay', 'for', 'answers.', 'Get', 'failures', 'back.'];
 export function Home() {
   const signedIn = useSignedIn();
   const start = signedIn ? '#/app' : '#/get-started';
-  const cfg = useConfig().data;
-  const stats = useApi<Stats>('/v1/stats', { pollMs: 8000 }).data;
-  const sym = cfg?.token.symbol ?? '';
-  const dec = cfg?.token.decimals ?? 6;
-  const num = (n: number | undefined) => (n === undefined ? '—' : n.toLocaleString('en-US'));
   const houndRef = useSineLoop<HTMLImageElement>();
   // The headline entrance is a first-visit moment: it plays once per session, never on refresh or back navigation.
   const [play] = useState(heroShouldPlay);
@@ -75,25 +67,26 @@ export function Home() {
             <img ref={houndRef} className="stage-hound-img" src="/brand/hound-leap.webp" alt="" draggable={false} />
           </div>
           <div className="float f1">
-            <span className="k">Refunded automatically</span>
-            <span className="v" data-testid="hero-refunded">
-              {stats ? <Rolling value={Number(stats.refundVolume)} text={formatAmount(stats.refundVolume, dec, 2)} /> : '—'} <small>{sym}</small>
-            </span>
+            <span className="k">Lost to failed calls</span>
+            <span className="v grad-apricot">$0.00</span>
+            <span className="s">refunded automatically</span>
           </div>
           <div className="float f2">
-            <span className="k">Calls protected</span>
-            <span className="v">{stats ? <Rolling value={stats.calls} text={num(stats.calls)} /> : '—'}</span>
+            <span className="k">Every verdict by</span>
+            <span className="v grad-violet">TapeOut</span>
+            <span className="s">a public 1-bit circuit</span>
           </div>
           <div className="float f3">
-            <span className="k">Delivered as promised</span>
-            <span className="v">{stats ? <Rolling value={stats.paid} text={num(stats.paid)} /> : '—'}</span>
+            <span className="k">Settled on</span>
+            <span className="v grad-cyan">X Layer</span>
+            <span className="s">USDC held in escrow</span>
           </div>
           <div className="float f4">
             <span className="k">Crypto wallet needed</span>
             <span className="v">None</span>
+            <span className="s">sign up with a name</span>
           </div>
         </div>
-        <p className="live-note">Live numbers from this network</p>
       </section>
 
       <div className="works-with" aria-label="Works with">
@@ -185,7 +178,7 @@ export function Home() {
       <Arrive as="section" className="closer2">
         <Hound pose="sleep" size={220} className="closer-hound" />
         <h2>Let your budget sleep easy.</h2>
-        <p>Create an account in under a minute. Test credit included.</p>
+        <p>Create an account in under a minute. No wallet, no gas, no seed phrase.</p>
         <a className="btn big accent" href={start}>
           {signedIn ? 'Open dashboard' : 'Create free account'} <span className="arrow">→</span>
         </a>

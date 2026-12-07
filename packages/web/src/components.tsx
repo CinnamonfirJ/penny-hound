@@ -81,6 +81,43 @@ export function CopyButton({ text, label = 'Copy', className = 'btn sm ghost' }:
   );
 }
 
+/** A wallet address pill. Click it (or its copy icon) and the label swaps to "Address copied" for a moment, like MetaMask. */
+export function AddressChip({ address, label = 'Address', className = '' }: { address: string; label?: string; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const short = `${address.slice(0, 6)}…${address.slice(-4)}`;
+  return (
+    <button
+      type="button"
+      className={`addr-chip${copied ? ' copied' : ''}${className ? ` ${className}` : ''}`}
+      title={address}
+      aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()} ${address}`}
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(address);
+        } catch {
+          window.prompt('Copy:', address);
+          return;
+        }
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1600);
+      }}
+    >
+      <span className="addr-dot" aria-hidden />
+      <span className="addr-text" aria-live="polite">{copied ? `${label} copied` : short}</span>
+      <svg className="addr-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        {copied ? (
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        ) : (
+          <>
+            <rect x="9" y="9" width="11" height="11" rx="2.5" />
+            <path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15" />
+          </>
+        )}
+      </svg>
+    </button>
+  );
+}
+
 export function Snippet({ code }: { code: string }) {
   return (
     <div className="snippet">

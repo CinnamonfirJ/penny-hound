@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { fetchAuthed, type Me } from '../../lib/session';
 import { depositFromWallet, hasWallet } from '../../lib/wallet';
-import { short } from '../../lib/format';
-import { CopyButton } from '../../components';
+import { AddressChip } from '../../components';
 import { money } from './shared';
 
 export function Funds({ me, onChange }: { me: Me; onChange: () => void }) {
@@ -112,12 +111,11 @@ export function Funds({ me, onChange }: { me: Me; onChange: () => void }) {
             {me.token.symbol} on {me.network.name} to the escrow on its behalf (Deposit above does this for you).
           </p>
           <div className="row" style={{ gap: 8 }}>
-            <span className="mono">{short(me.account.wallet, 10, 8)}</span>
-            <CopyButton text={me.account.wallet} />
+            <AddressChip address={me.account.wallet} label="Wallet address" />
           </div>
           {me.account.ownerAddress && (
             <p className="muted tiny">
-              Signed in with wallet <span className="mono">{short(me.account.ownerAddress)}</span>
+              Signed in with <AddressChip address={me.account.ownerAddress} label="Your wallet" />
             </p>
           )}
         </div>

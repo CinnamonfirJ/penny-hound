@@ -265,7 +265,7 @@ export class DemoSeller {
   /** Batch certificate (Template E) and landed cost (Template B); see procurement.ts. */
   private async handleProcurement(kind: 'cert' | 'duty', op: 'quote' | 'deliver', url: URL, req: IncomingMessage, res: ServerResponse, session: string | null) {
     const lot = kind === 'cert' ? LOTS.find((l) => l.lot === (url.searchParams.get('lot') ?? '').toUpperCase()) : undefined;
-    if (kind === 'cert' && !lot) return json(res, 400, { error: `unknown lot; demo lots: ${LOTS.map((l) => l.lot).join(', ')}` });
+    if (kind === 'cert' && !lot) return json(res, 400, { error: `unknown lot; available lots: ${LOTS.map((l) => l.lot).join(', ')}` });
     const duty = kind === 'duty' ? parseDuty(url.searchParams) : undefined;
     if (duty && 'error' in duty) return json(res, 400, { error: duty.error });
     const compute = async () => {

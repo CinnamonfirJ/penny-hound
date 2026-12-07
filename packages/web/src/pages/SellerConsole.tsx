@@ -103,7 +103,7 @@ export function SellerConsole() {
     setForm((f) => ({
       ...f,
       template: 'B',
-      name: 'My FX feed (demo seller)',
+      name: 'My FX feed',
       upstreamUrl: demoLive.upstreamUrl ?? '',
       price: '0.02',
       slaSeconds: String(demoLive.slaSeconds),
@@ -112,7 +112,7 @@ export function SellerConsole() {
       valueDecimals: String(demoLive.valueDecimals),
       payee: demoLive.payee,
       signer: demoLive.signer,
-      description: 'Registered from the seller console against the bundled demo FX seller.',
+      description: 'Registered from the seller console against the bundled example FX seller.',
     }));
   }
 
@@ -313,7 +313,7 @@ export function SellerConsole() {
             </button>
             {demoLive && (
               <button type="button" className="btn sm ghost wrap" onClick={fillExample}>
-                Fill with a working example (the bundled demo FX seller)
+                Fill with a working example (the bundled example FX seller)
               </button>
             )}
             {problems.length > 0 && <p className="tiny muted">Still needed: {problems.join(', ')}.</p>}

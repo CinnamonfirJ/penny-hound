@@ -8,6 +8,7 @@
  * (AES-256-GCM, key from ACCOUNT_SECRET) and never leaves the gateway.
  */
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'node:crypto';
+import { dogName, isAddressName } from './dog-names.js';
 import { getAddress, verifyMessage, Wallet } from 'ethers';
 import type { Config } from './config.js';
 import { nowSec, type AccountRow, type Store } from './db.js';
@@ -26,7 +27,7 @@ export interface PublicAccount {
 }
 
 export function publicAccount(a: AccountRow): PublicAccount {
-  return { id: a.id, name: a.name, keyPrefix: a.keyPrefix, wallet: a.walletAddress, ownerAddress: a.ownerAddress, maxPrice: a.maxPrice, createdAt: a.createdAt };
+  return { id: a.id, name: a.ownerAddress && isAddressName(a.name) ? dogName(a.ownerAddress) : a.name, keyPrefix: a.keyPrefix, wallet: getAddress(a.walletAddress), ownerAddress: a.ownerAddress ? getAddress(a.ownerAddress) : null, maxPrice: a.maxPrice, createdAt: a.createdAt };
 }
 
 const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
@@ -119,7 +120,7 @@ export class Accounts {
     if (getAddress(signer) !== getAddress(address)) throw new HttpError(401, 'The signature does not match this wallet.');
     const existing = this.store.accountByOwner(address);
     if (existing) return { account: existing };
-    const created = this.create(`${getAddress(address).slice(0, 6)}…${address.slice(-4)}`, address);
+    const created = this.create(dogName(address), address);
     return created;
   }
 

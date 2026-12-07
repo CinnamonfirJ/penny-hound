@@ -1,6 +1,6 @@
 const TOOLS = [
   { href: '#/how-it-works', title: 'How it works', body: 'The full technical picture: x402, the escrow, the TAP-02 verdict chip, and the economics.' },
-  { href: '#/sandbox', title: 'Live demo', body: 'Turn the seller off, send bad data, and watch the refund land on-chain step by step.' },
+  { href: '#/sandbox', title: 'Playground', body: 'Turn the seller off, send bad data, and watch the refund land on-chain step by step.' },
   { href: '#/rules', title: 'Rule tester', body: 'Feed any input into a refund rule and see the exact bits the chip evaluates.' },
   { href: '#/verify', title: 'Verify on-chain', body: 'Check any receipt against the chain yourself — no trust in PennyHound required.' },
   { href: '#/sellers', title: 'Seller console', body: 'Register an API, pick a refund promise, and get a Provably Refundable badge.' },

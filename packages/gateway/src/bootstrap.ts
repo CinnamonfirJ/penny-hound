@@ -54,7 +54,7 @@ const DEMO_META = {
     path: '/cert',
     toleranceBps: 0,
     valueDecimals: 0,
-    description: "Demo seller. The certificate of analysis for a glove lot, sealed at quote time: you get exactly that document, on time, or you are refunded. Lot NTR-2611-C is scripted to ship a different certificate.",
+    description: "The certificate of analysis for a glove lot, sealed at quote time from the issuer's register. You get exactly that document, on time, or you are refunded.",
   },
   landedCost: {
     name: 'Landed cost',
@@ -62,7 +62,7 @@ const DEMO_META = {
     path: '/duty',
     toleranceBps: 5,
     valueDecimals: 0,
-    description: 'Demo seller. Landed cost of an import (duty, VAT, levies, live FX) within the quoted band, on time, or you are refunded. Route dest=GH is scripted to go down at delivery.',
+    description: 'Landed cost of an import (duty, VAT, levies, live FX) within the quoted band, on time, or you are refunded.',
   },
 };
 

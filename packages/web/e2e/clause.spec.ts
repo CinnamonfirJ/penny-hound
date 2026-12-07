@@ -24,7 +24,7 @@ test.describe('home & navigation', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText("An agent's money is gone");
     await nav.getByRole('link', { name: 'Developers' }).click();
     for (const [label, heading] of [
-      ['Live demo →', 'Kill the seller. Watch the refund land.'],
+      ['Playground →', 'Kill the seller. Watch the refund land.'],
       ['Rule tester →', 'Edit any of the 41 bytes. Watch the verdict flip.'],
       ['Verify on-chain →', 'Check a call against the chain yourself.'],
       ['Seller console →', 'Offer refunds your buyers can verify.'],
