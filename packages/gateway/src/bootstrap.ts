@@ -18,7 +18,7 @@ export interface AppContext {
   accounts: Accounts;
   seller?: DemoSeller;
   attester: Wallet;
-  demoServiceIds: { fxSealed?: string; fxLive?: string };
+  demoServiceIds: { fxSealed?: string; fxLive?: string; batchCert?: string; landedCost?: string };
   log: (msg: string) => void;
   close(): Promise<void>;
 }
@@ -47,6 +47,22 @@ const DEMO_META = {
     path: '/live',
     toleranceBps: 5,
     description: 'A live FX rate within ±5 bps of the quote, on time — or a dispute refunds you.',
+  },
+  batchCert: {
+    name: 'Batch certificate',
+    template: 'E' as TemplateId,
+    path: '/cert',
+    toleranceBps: 0,
+    valueDecimals: 0,
+    description: "Demo seller. The certificate of analysis for a glove lot, sealed at quote time: you get exactly that document, on time, or you are refunded. Lot NTR-2611-C is scripted to ship a different certificate.",
+  },
+  landedCost: {
+    name: 'Landed cost',
+    template: 'B' as TemplateId,
+    path: '/duty',
+    toleranceBps: 5,
+    valueDecimals: 0,
+    description: 'Demo seller. Landed cost of an import (duty, VAT, levies, live FX) within the quoted band, on time, or you are refunded. Route dest=GH is scripted to go down at delivery.',
   },
 };
 
@@ -103,7 +119,7 @@ export async function createContext(cfg: Config, log: (m: string) => void = cons
   const demoServiceIds: AppContext['demoServiceIds'] = {};
   if (cfg.demo.deploymentServices) {
     const escrow = new Contract(cfg.escrowAddress, CLAUSE_ESCROW_ABI as unknown as string[], settlement.provider);
-    for (const key of ['fxSealed', 'fxLive'] as const) {
+    for (const key of ['fxSealed', 'fxLive', 'batchCert', 'landedCost'] as const) {
       const id = cfg.demo.deploymentServices[key];
       if (!id) continue;
       demoServiceIds[key] = id;
@@ -128,7 +144,7 @@ export async function createContext(cfg: Config, log: (m: string) => void = cons
         feeBps: Number(s.feeBps),
         toleranceBps: template === 'B' ? cfg.demo.toleranceBps : 0,
         slaSeconds: cfg.demo.serviceSla,
-        valueDecimals: 5,
+        valueDecimals: 'valueDecimals' in meta ? meta.valueDecimals : 5,
         upstreamUrl: cfg.demo.sellerUrl + meta.path,
         description: meta.description,
         source: 'demo',

@@ -6,6 +6,7 @@
  *
  *   API   :4100  /sealed/{quote,deliver}  → Template E service (delivers the exact sealed bytes)
  *                /live/{quote,deliver}    → Template B service (delivers a fresh rate)
+ *                /cert, /duty             → procurement sellers for ClinicCart (see procurement.ts)
  *   Admin :4101  POST /kill | /revive | /fault, GET /status
  *
  * Faults (to exercise every pot rule on demand):
@@ -26,6 +27,7 @@ import type { Socket } from 'node:net';
 import { Wallet } from 'ethers';
 import { clauseDomain, hash8, signCallAction, signSellerReceipt, utf8 } from '@clause/core';
 import { RateFeed } from './rates.js';
+import { LOTS, DESTS, certificate, landedCost, parseDuty } from './procurement.js';
 
 export type Fault = 'none' | 'kill' | 'late' | 'drift' | 'tamper' | 'error' | 'skew';
 export const FAULTS: Fault[] = ['none', 'kill', 'late', 'drift', 'tamper', 'error', 'skew'];
@@ -189,9 +191,10 @@ export class DemoSeller {
     const session = (req.headers['x-clause-demo-session'] as string | undefined) ?? null;
     if (url.pathname === '/health') return json(res, 200, { ok: true });
 
-    const m = url.pathname.match(/^\/(sealed|live)\/(quote|deliver)$/);
+    const m = url.pathname.match(/^\/(sealed|live|cert|duty)\/(quote|deliver)$/);
     if (!m || req.method !== 'GET') return json(res, 404, { error: 'not found' });
     const [, kind, op] = m;
+    if (kind === 'cert' || kind === 'duty') return this.handleProcurement(kind, op as 'quote' | 'deliver', url, req, res, session);
     const pair = (url.searchParams.get('pair') ?? '').toUpperCase();
     if (!PAIRS.includes(pair)) return json(res, 400, { error: `unknown pair; supported: ${PAIRS.join(', ')}` });
 
@@ -257,6 +260,56 @@ export class DemoSeller {
       'x-clause-signature': signature,
     });
     res.end(bytes);
+  }
+
+  /** Batch certificate (Template E) and landed cost (Template B); see procurement.ts. */
+  private async handleProcurement(kind: 'cert' | 'duty', op: 'quote' | 'deliver', url: URL, req: IncomingMessage, res: ServerResponse, session: string | null) {
+    const lot = kind === 'cert' ? LOTS.find((l) => l.lot === (url.searchParams.get('lot') ?? '').toUpperCase()) : undefined;
+    if (kind === 'cert' && !lot) return json(res, 400, { error: `unknown lot; demo lots: ${LOTS.map((l) => l.lot).join(', ')}` });
+    const duty = kind === 'duty' ? parseDuty(url.searchParams) : undefined;
+    if (duty && 'error' in duty) return json(res, 400, { error: duty.error });
+    const compute = async () => {
+      if (lot) return certificate(lot, op === 'deliver');
+      const p = duty as Exclude<typeof duty, { error: string } | undefined>;
+      return landedCost(p, await this.feed.rate(DESTS[p.dest].pair));
+    };
+
+    if (op === 'quote') {
+      this.stats.quotes++;
+      let out;
+      try {
+        out = await compute();
+      } catch (e: any) {
+        return json(res, 503, { error: `no live FX rate: ${e?.message ?? e}` });
+      }
+      const ref = `q${++this.counter}`;
+      res.writeHead(200, { 'content-type': 'application/json', 'x-clause-value': String(out.value), 'x-clause-quote-ref': ref });
+      return res.end(out.bytes);
+    }
+
+    const fault = this.faultFor(session);
+    const callId = req.headers['x-clause-call-id'] as string | undefined;
+    if (!callId || !/^0x[0-9a-fA-F]{64}$/.test(callId)) return json(res, 400, { error: 'missing X-Clause-Call-Id' });
+    if (fault === 'kill' || (duty && DESTS[(duty as { dest: string }).dest].scripted === 'outage')) {
+      this.stats.dropped++;
+      req.socket.destroy(); // tariff engine "goes down" after the buyer paid: no response, no signature
+      return;
+    }
+    if (fault === 'error') return this.admitFailure(res, callId, 'service unavailable (injected fault)');
+    if (fault === 'late') await sleep(this.o.lateMs ?? 10_000);
+    let out;
+    try {
+      out = await compute();
+    } catch (e: any) {
+      return this.admitFailure(res, callId, `no live FX rate: ${e?.message ?? e}`);
+    }
+    if (kind === 'cert' && fault === 'tamper') out = certificate({ ...lot!, scripted: 'counterfeit' }, true);
+    if (kind === 'duty' && fault === 'drift') out = { ...out, value: Math.round(out.value * 1.003) };
+    const sentAt = Math.floor(Date.now() / 1000) - (fault === 'skew' ? 30 : 0);
+    const signature = await this.sign(callId, out.bytes, out.value, sentAt);
+    this.stats.deliveries++;
+    res.writeHead(200, { 'content-type': 'application/json', 'x-clause-value': String(out.value), 'x-clause-sent-at': String(sentAt), 'x-clause-signature': signature });
+    res.end(out.bytes);
   }
 
   /** Seller-signed Failure{callId}: an admission the escrow turns into an instant refund. */

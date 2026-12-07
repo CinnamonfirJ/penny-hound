@@ -88,6 +88,7 @@ describe('circuit flow e2e (hardhat + ClauseEscrow + NetlistProcessor + gateway 
       node.on('exit', (c) => rej(new Error(`hardhat node exited ${c}`)));
     });
     await exec('npx', ['hardhat', 'run', 'scripts/deploy.cjs', '--network', 'localhost'], { LOCAL_RPC_URL: RPC, DEPLOYMENT_OUT: DEPLOYMENT, DISPUTE_WINDOW: '60' });
+    await exec('npx', ['hardhat', 'run', 'scripts/register-services.cjs', '--network', 'localhost'], { LOCAL_RPC_URL: RPC, DEPLOYMENT_OUT: DEPLOYMENT });
 
     const sellerPort = 46000 + Math.floor(Math.random() * 900);
     const cfg = loadConfig({
@@ -104,7 +105,7 @@ describe('circuit flow e2e (hardhat + ClauseEscrow + NetlistProcessor + gateway 
       SETTLEMENT_FLOW: 'circuit',
     } as any);
     cfg.dbPath = ':memory:';
-    const feed = RateFeed.fixed({ USD: 1, NGN: 1358.94, EUR: 0.9214, GBP: 0.7881, JPY: 161.16 });
+    const feed = RateFeed.fixed({ USD: 1, NGN: 1358.94, EUR: 0.9214, GBP: 0.7881, JPY: 161.16, GHS: 15.42, KES: 129.3 });
     ctx = await createContext(cfg, process.env.E2E_LOG ? console.log : () => {}, { feed });
     if (ctx.seller) (ctx.seller.o as any).lateMs = 9_000; // past SLA 3 s + grace 5 s
     server = createApp(ctx).listen(0);
@@ -192,5 +193,41 @@ describe('circuit flow e2e (hardhat + ClauseEscrow + NetlistProcessor + gateway 
     bytes[0] ^= 1; // one bit of the delivered response hash
     assert.equal(Number(await escrow.previewVerdict(sealed(), hex)), 1);
     assert.equal(Number(await escrow.previewVerdict(sealed(), '0x' + bytes.toString('hex'))), 0);
+  });
+
+  // ClinicCart procurement sellers: scripted misbehaviour that needs no fault switch (so it also runs on mainnet).
+  const cert = () => ctx.demoServiceIds.batchCert!;
+  const duty = () => ctx.demoServiceIds.landedCost!;
+
+  test('batch certificate, genuine lot → the sealed document arrives → paid', async () => {
+    const { client } = await funded('cert-ok');
+    const r = await client.fetch(`${base}/v1/call/${cert()}?lot=NTR-2611-A`);
+    assert.equal(r.status, 200, r.text);
+    assert.equal(r.payment!.resolution, 'circuit-paid');
+    assert.match(r.text, /ASTM D6319-19/);
+  });
+
+  test('batch certificate, counterfeit lot → shipped certificate differs → circuit 0 → refund + slash', async () => {
+    const { wallet, client } = await funded('cert-fake');
+    const r = await client.fetch(`${base}/v1/call/${cert()}?lot=NTR-2611-C`);
+    assert.equal(r.payment!.resolution, 'circuit-refunded', JSON.stringify(r.payment));
+    assert.equal(await status(r), STATUS.refunded);
+    assert.equal(await escrow.balanceOf(wallet.address, ctx.cfg.token.address), 1_000_000n + 10_000n);
+  });
+
+  test('landed cost to NG → within the band → paid', async () => {
+    const { client } = await funded('duty-ok');
+    const r = await client.fetch(`${base}/v1/call/${duty()}?hs=4015.19&origin=MY&dest=NG&value=1900`);
+    assert.equal(r.status, 200, r.text);
+    assert.equal(r.payment!.resolution, 'circuit-paid');
+    assert.equal(JSON.parse(r.text).currency, 'NGN');
+  });
+
+  test('landed cost to GH → tariff engine drops the call → circuit 0 → refund', async () => {
+    const { client } = await funded('duty-down');
+    const r = await client.fetch(`${base}/v1/call/${duty()}?hs=4015.19&origin=MY&dest=GH&value=1900`);
+    assert.equal(r.status, 502);
+    assert.equal(r.payment!.resolution, 'circuit-refunded');
+    assert.equal(await status(r), STATUS.refunded);
   });
 });

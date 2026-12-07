@@ -74,7 +74,7 @@ export interface Config {
     serviceGrace: number;
     serviceSla: number;
     toleranceBps: number;
-    deploymentServices?: { fxSealed?: string; fxLive?: string };
+    deploymentServices?: { fxSealed?: string; fxLive?: string; batchCert?: string; landedCost?: string };
   };
   crankIntervalMs: number;
   voucherTtlSeconds: number;
@@ -175,7 +175,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
       serviceGrace: num(env.DEMO_GRACE, dep.grace ?? 5),
       serviceSla: num(env.DEMO_SLA_SECONDS, chainId === 31337 ? 5 : 15),
       toleranceBps: num(env.DEMO_TOLERANCE_BPS, 5),
-      deploymentServices: dep.services ? { fxSealed: dep.services.fxSealed?.id, fxLive: dep.services.fxLive?.id } : undefined,
+      deploymentServices: dep.services
+        ? { fxSealed: dep.services.fxSealed?.id, fxLive: dep.services.fxLive?.id, batchCert: dep.services.batchCert?.id, landedCost: dep.services.landedCost?.id }
+        : undefined,
     },
     crankIntervalMs: num(env.CRANK_INTERVAL_MS, chainId === 31337 ? 2000 : 5000),
     voucherTtlSeconds: Math.min(num(env.VOUCHER_TTL_SECONDS, 120), 600),
