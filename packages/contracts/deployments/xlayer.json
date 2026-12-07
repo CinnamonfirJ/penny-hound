@@ -24,6 +24,16 @@
     "fxLive": {
       "id": "2",
       "template": "B"
+    },
+    "batchCert": {
+      "id": "3",
+      "template": "E",
+      "registerTx": "0xef0f057079a5f654f54f534452b42bc02c81d7d4bde72eb8378d3ba8ac9b8cba"
+    },
+    "landedCost": {
+      "id": "4",
+      "template": "B",
+      "registerTx": "0x3c6556d64d6cb1b0d3ef6fa6d14e6bf596cca213f57033df09eb1fc0dabc32f7"
     }
   },
   "gateway": "0x74bF628BDA32e664c7e4Cf052783ac3F3a6d7BF1",
