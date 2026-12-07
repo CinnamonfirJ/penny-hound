@@ -18,6 +18,8 @@ Disputes are judged by TapeOut's processor on X Layer mainnet: both TAP-02 circu
 
 | Item | Value |
 |---|---|
+| Hosted gateway + site (mainnet) | https://pennyhound-mainnet.onrender.com |
+| Hosted demo (testnet, free test credit) | https://penny-hound.onrender.com |
 | ClauseEscrow (USDC, 1% fee, 120 s dispute window) | [0x0c2a2739…5CF0](https://www.okx.com/web3/explorer/xlayer/address/0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0) |
 | TapeOut processor | [0x9e2849c0…5c0e](https://www.okx.com/web3/explorer/xlayer/address/0x9e2849c04a513fe64db07521cbe52d078d905c0e) |
 | Circuit 14 = Template E (984 gates), tape-out tx | [0xbf4c73e7…7152](https://www.okx.com/web3/explorer/xlayer/tx/0xbf4c73e79f645bc404935586d43fff290fa36ac142f93de6a188c45d66327152) |
