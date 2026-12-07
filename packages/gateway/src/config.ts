@@ -80,6 +80,8 @@ export interface Config {
   voucherTtlSeconds: number;
   allowPrivateUpstreams: boolean;
   serveWebDist: boolean;
+  /** Where browsers that open the gateway's own address are sent when it doesn't serve the site (the public app). */
+  siteUrl: string;
   crankToken?: string;
 }
 
@@ -182,7 +184,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     crankIntervalMs: num(env.CRANK_INTERVAL_MS, chainId === 31337 ? 2000 : 5000),
     voucherTtlSeconds: Math.min(num(env.VOUCHER_TTL_SECONDS, 120), 600),
     allowPrivateUpstreams: (env.ALLOW_PRIVATE_UPSTREAMS ?? (env.NODE_ENV === 'production' ? 'false' : 'true')) === 'true',
-    serveWebDist: (env.SERVE_WEB_DIST ?? 'true') === 'true',
+    // On Render the gateway is an API only; the public app is the Vercel site.
+    serveWebDist: (env.SERVE_WEB_DIST ?? (env.RENDER ? 'false' : 'true')) === 'true',
+    siteUrl: (env.SITE_URL || (env.WEB_URL && env.WEB_URL !== env.RENDER_EXTERNAL_URL ? env.WEB_URL : '') || 'https://pennyhound.vercel.app').replace(/\/$/, ''),
     crankToken: env.CRANK_TOKEN || undefined,
   };
 }

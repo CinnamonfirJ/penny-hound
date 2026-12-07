@@ -22,8 +22,7 @@ In this demo, an AI buyer on ClinicCart is about to spend $1,900 on medical glov
 2:12 Live on X Layer mainnet
 
 🔗 Try it
-PennyHound (X Layer mainnet): https://pennyhound-mainnet.onrender.com
-Try it free (X Layer testnet): https://penny-hound.onrender.com
+PennyHound: https://pennyhound.vercel.app
 ClinicCart demo store: https://cliniccart.pxxl.click
 Source code: https://github.com/CinnamonfirJ/penny-hound
 

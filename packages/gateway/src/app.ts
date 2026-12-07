@@ -557,6 +557,14 @@ export function createApp(ctx: AppContext) {
       }),
     );
     app.get(/^\/(?!v1\/|demo\/|internal\/).*/, (_req, res) => res.sendFile(join(dist, 'index.html')));
+  } else {
+    // API-only deploy: a person who opens the gateway's address goes to the public app instead.
+    app.get(/^\/(?!v1\/|demo\/|internal\/).*/, (req, res, next) => {
+      if (!req.accepts('html')) return next();
+      const target = new URL(req.originalUrl, cfg.siteUrl + '/');
+      if (target.host === req.get('host')) return next();
+      res.redirect(302, cfg.siteUrl + '/');
+    });
   }
 
   app.use((_req, _res, next) => next(new HttpError(404, 'not found')));

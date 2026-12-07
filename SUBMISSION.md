@@ -9,7 +9,7 @@ Fill these in only with real, verifiable values. **Do not** substitute local res
 | Circuit ID: Template B | 15 | same | ✅ |
 | ClauseEscrow address (X Layer 196) | `0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0` | `deployments/xlayer.json` | ✅ |
 | `tape://` name | — | DeWEB publish of `packages/web/dist` | pending |
-| Gateway URL | https://pennyhound-mainnet.onrender.com (testnet: https://penny-hound.onrender.com) | DEPLOYMENT_GUIDE §B.5 | ✅ |
+| App URL | https://pennyhound.vercel.app | Vercel | ✅ |
 | Features used | TapeOut circuit adjudication (TAP-02 netlists), X Layer, DeWEB/TapeKit-ready static site | — | — |
 
 ## Live on X Layer mainnet (chain 196), Dec 7, 2026
@@ -18,8 +18,7 @@ Disputes are judged by TapeOut's processor on X Layer mainnet: both TAP-02 circu
 
 | Item | Value |
 |---|---|
-| Hosted gateway + site (mainnet) | https://pennyhound-mainnet.onrender.com |
-| Hosted demo (testnet, free test credit) | https://penny-hound.onrender.com |
+| App | https://pennyhound.vercel.app (runs on X Layer testnet with free test credit) |
 | ClauseEscrow (USDC, 1% fee, 120 s dispute window) | [0x0c2a2739…5CF0](https://www.okx.com/web3/explorer/xlayer/address/0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0) |
 | TapeOut processor | [0x9e2849c0…5c0e](https://www.okx.com/web3/explorer/xlayer/address/0x9e2849c04a513fe64db07521cbe52d078d905c0e) |
 | Circuit 14 = Template E (984 gates), tape-out tx | [0xbf4c73e7…7152](https://www.okx.com/web3/explorer/xlayer/tx/0xbf4c73e79f645bc404935586d43fff290fa36ac142f93de6a188c45d66327152) |
@@ -53,7 +52,7 @@ Demo script for this deployment: [docs/TESTNET_DEMO.md](docs/TESTNET_DEMO.md).
 | TapeOut compatibility | 256/256 live outputs of X Layer TapeOut circuit 1 reproduced by Clause's evaluator and by `Tap02Processor` (`packages/core/fixtures/`); dry-run `tapeout` of Template E accepted up to the transistor burn (needs 984) | ✅ verified read-only |
 | Measured gas | `Tap02Processor.eval`: Template E 278,293, Template B 385,811 (incl. 21k base) on Hardhat. Local pot flow: open 164,593, signed-failure refund 56,441. Live TapeOut eval gas not measured (TAP-02 reports ~2,317 gas/gate) | partial |
 | Tests | see `docs/TEST_RESULTS.md` | ✅ |
-| Live links | https://pennyhound-mainnet.onrender.com · https://penny-hound.onrender.com · https://cliniccart.pxxl.click | ✅ |
+| Live links | https://pennyhound.vercel.app · https://cliniccart.pxxl.click | ✅ |
 
 ## Description
 
