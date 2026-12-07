@@ -109,6 +109,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const sellerPort = num(env.DEMO_SELLER_PORT, 4100);
   const sellerAdminPort = num(env.DEMO_SELLER_ADMIN_PORT, 4101);
   const chainId = num(env.CHAIN_ID, dep.chainId ?? 31337);
+  // On Render, the mainnet service is the mainnet app (site + API); the testnet service is API-only and sends
+  // browsers to the public testnet app on Vercel.
+  const serveWebDist = (env.SERVE_WEB_DIST ?? (env.RENDER && chainId !== 196 ? 'false' : 'true')) === 'true';
   const escrowAddress = env.ESCROW_ADDRESS || dep.escrow || '';
 
   const processor = env.PROCESSOR_ADDRESS || dep.processor || '';
@@ -128,7 +131,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port,
     publicUrl: (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).replace(/\/$/, ''),
-    webUrl: (env.WEB_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/$/, ''),
+    // a deploy that serves its own site links receipts to itself, so mainnet receipts open on the mainnet app
+    webUrl: ((serveWebDist && env.RENDER_EXTERNAL_URL) || env.WEB_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/$/, ''),
     mode,
     // One database per deployment: a fresh local chain never sees calls from an old one.
     dbPath: env.DB_PATH
@@ -184,8 +188,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     crankIntervalMs: num(env.CRANK_INTERVAL_MS, chainId === 31337 ? 2000 : 5000),
     voucherTtlSeconds: Math.min(num(env.VOUCHER_TTL_SECONDS, 120), 600),
     allowPrivateUpstreams: (env.ALLOW_PRIVATE_UPSTREAMS ?? (env.NODE_ENV === 'production' ? 'false' : 'true')) === 'true',
-    // On Render the gateway is an API only; the public app is the Vercel site.
-    serveWebDist: (env.SERVE_WEB_DIST ?? (env.RENDER ? 'false' : 'true')) === 'true',
+    serveWebDist,
     siteUrl: (env.SITE_URL || (env.WEB_URL && env.WEB_URL !== env.RENDER_EXTERNAL_URL ? env.WEB_URL : '') || 'https://pennyhound.vercel.app').replace(/\/$/, ''),
     crankToken: env.CRANK_TOKEN || undefined,
   };
