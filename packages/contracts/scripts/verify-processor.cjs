@@ -54,15 +54,24 @@ async function main() {
   const mismatches = [];
   const errors = [];
   let gasSamples = { E: [], B: [] };
-  for (let i = 0; i < vectors.length; i++) {
-    const v = vectors[i];
+  // CONCURRENCY=16 runs that many eth_calls at once (a public RPC answers one at a time slowly).
+  const check = async (v, attempt = 0) => {
     try {
       const got = Number(await call(v));
       if (got !== v.expect) mismatches.push({ name: v.name, template: v.template, input: v.input, expect: v.expect, got });
     } catch (e) {
+      if (attempt < 3) return new Promise((r) => setTimeout(r, 1000 * (attempt + 1))).then(() => check(v, attempt + 1));
       errors.push({ name: v.name, error: String(e.shortMessage || e.message) });
     }
-    if (process.env.PROCESSOR_ADDRESS && i < 20) {
+  };
+  const width = Math.max(1, Number(process.env.CONCURRENCY ?? 1));
+  for (let i = 0; i < vectors.length; i += width) {
+    await Promise.all(vectors.slice(i, i + width).map((v) => check(v)));
+    if (Math.floor((i + width) / 1000) > Math.floor(i / 1000)) console.log(`  ${Math.min(i + width, vectors.length)}/${vectors.length}`);
+  }
+  for (let i = 0; i < Math.min(20, vectors.length); i++) {
+    const v = vectors[i];
+    if (process.env.PROCESSOR_ADDRESS) {
       try {
         const proc = new ethers.Contract(process.env.PROCESSOR_ADDRESS, PROCESSOR_ABI, ethers.provider);
         const g = await proc.eval.estimateGas(v.template === 'E' ? process.env.CIRCUIT_ID_E : process.env.CIRCUIT_ID_B, v.input);
@@ -71,7 +80,6 @@ async function main() {
         /* estimateGas on a view may be unsupported */
       }
     }
-    if ((i + 1) % 1000 === 0) console.log(`  ${i + 1}/${vectors.length}`);
   }
   for (const t of ['E', 'B']) {
     if (gasSamples[t].length) console.log(`  eval gas (estimate) template ${t}: ~${Math.round(gasSamples[t].reduce((a, b) => a + b, 0) / gasSamples[t].length)}`);

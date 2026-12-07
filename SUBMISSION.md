@@ -12,6 +12,21 @@ Fill these in only with real, verifiable values. **Do not** substitute local res
 | Gateway URL | — | DEPLOYMENT_GUIDE §B.5 | pending |
 | Features used | TapeOut circuit adjudication (TAP-02 netlists), X Layer, DeWEB/TapeKit-ready static site | — | — |
 
+## Live on X Layer mainnet (chain 196), Dec 7, 2026
+
+Disputes are judged by TapeOut's processor on X Layer mainnet: both TAP-02 circuits were taped out on it, and all 10,008 reference vectors return the same verdict from it (`verify-processor.cjs`: 0 mismatches, 0 errors). The token is USDC.
+
+| Item | Value |
+|---|---|
+| ClauseEscrow (USDC, 1% fee, 120 s dispute window) | [0x0c2a2739…5CF0](https://www.okx.com/web3/explorer/xlayer/address/0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0) |
+| TapeOut processor | [0x9e2849c0…5c0e](https://www.okx.com/web3/explorer/xlayer/address/0x9e2849c04a513fe64db07521cbe52d078d905c0e) |
+| Circuit 14 = Template E (984 gates), tape-out tx | [0xbf4c73e7…7152](https://www.okx.com/web3/explorer/xlayer/tx/0xbf4c73e79f645bc404935586d43fff290fa36ac142f93de6a188c45d66327152) |
+| Circuit 15 = Template B (1,566 gates), tape-out tx | [0x1343f2b5…b2ef](https://www.okx.com/web3/explorer/xlayer/tx/0x1343f2b54beb91904158ced602811dd2323cb8bc4fb8a3f0a162fa45d022b2ef) |
+| Services | 1 = FX sealed (circuit 14), 2 = FX live (circuit 15) |
+| ERC-8183 job escrow / evaluator | [0x19a61547…0915](https://www.okx.com/web3/explorer/xlayer/address/0x19a61547C6Cd4A3b8836c922922d91130AB40915) / [0x06483382…A32E](https://www.okx.com/web3/explorer/xlayer/address/0x064833828463a28742b34748069cb948e3cbA32E) |
+| Measured `eval` gas on TapeOut | Template E ~2.41M, Template B ~3.74M |
+| Payment tx / refund tx | pending: the demo wallet needs USDC first |
+
 ## Live on X Layer testnet (chain 1952), Dec 6, 2026
 
 Everything here is real and on the public testnet explorer. The token is cdUSD, a test stablecoin, so no real funds moved. Disputes are judged by Clause's `Tap02Processor`, which runs the same TAP-02 circuit bytes; it is not TapeOut's processor yet.

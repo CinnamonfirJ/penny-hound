@@ -1,0 +1,41 @@
+{
+  "network": "xlayer",
+  "chainId": 196,
+  "deployedAt": "2026-12-07T13:22:55.931Z",
+  "deployer": "0x1FDF7f658EeA6cB81fC85aC7Ca703505F24a2062",
+  "testToken": false,
+  "processorKind": "tapeout",
+  "deployBlock": 77880749,
+  "escrow": "0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0",
+  "processor": "0x9e2849c04a513fe64db07521cbe52d078d905c0e",
+  "token": "0x74b7f16337b8972027f6196a17a631ac6de26d22",
+  "treasury": "0xa239c880fd9E78DD808D7368C7D8242d63a421A2",
+  "feeBps": 100,
+  "disputeWindow": 120,
+  "circuits": {
+    "E": "14",
+    "B": "15"
+  },
+  "services": {
+    "fxSealed": {
+      "id": "1",
+      "template": "E"
+    },
+    "fxLive": {
+      "id": "2",
+      "template": "B"
+    }
+  },
+  "gateway": "0x74bF628BDA32e664c7e4Cf052783ac3F3a6d7BF1",
+  "sellerSigner": "0x6B748342E0B9962Ab7B2439F347f59a25dC0700d",
+  "payee": "0x6B748342E0B9962Ab7B2439F347f59a25dC0700d",
+  "price": "10000",
+  "grace": 5,
+  "erc8183": {
+    "acp": "0x19a61547C6Cd4A3b8836c922922d91130AB40915",
+    "evaluator": "0x064833828463a28742b34748069cb948e3cbA32E",
+    "feeBps": 100,
+    "deployedAt": "2026-12-07T13:23:49.505Z",
+    "deployBlock": 77880795
+  }
+}

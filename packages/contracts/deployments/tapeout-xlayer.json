@@ -1,0 +1,20 @@
+{
+  "network": "xlayer",
+  "chainId": 196,
+  "processor": "0x9e2849c04a513fe64db07521cbe52d078d905c0e",
+  "tapedOutAt": "2026-12-07T12:46:34.734Z",
+  "circuits": {
+    "E": {
+      "id": "14",
+      "tx": "0xbf4c73e79f645bc404935586d43fff290fa36ac142f93de6a188c45d66327152",
+      "keccak256": "0x50a4785abc78c9c921718caaa7ef7bf9dd573c08187cb7891a6513240bddfd0e",
+      "records": 984
+    },
+    "B": {
+      "id": "15",
+      "tx": "0x1343f2b54beb91904158ced602811dd2323cb8bc4fb8a3f0a162fa45d022b2ef",
+      "keccak256": "0x12e0102526c660b865299fdbaa474ffb63dddfa6a29b69440d52c1105188e5a4",
+      "records": 1566
+    }
+  }
+}
