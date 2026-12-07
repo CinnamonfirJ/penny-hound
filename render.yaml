@@ -42,3 +42,37 @@ services:
     #   name: data
     #   mountPath: /opt/render/project/src/packages/gateway/data
     #   sizeGB: 1
+
+  # X Layer mainnet: real USDC, disputes judged by TapeOut's processor (circuits 14 and 15).
+  # No free credit or simulated failures here (real money): users add USDC from their own wallet.
+  # It serves its own copy of the site, so receipt links point back to it.
+  - type: web
+    name: pennyhound-mainnet
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DEPLOYMENT_FILE
+        value: packages/contracts/deployments/xlayer.json
+      - key: RPC_URL
+        value: https://rpc.xlayer.tech
+      - key: TOKEN_SYMBOL
+        value: USDC
+      - key: TOKEN_DECIMALS
+        value: "6"
+      - key: DEMO_ALLOW_GLOBAL_KILL
+        value: "false"
+      - key: ACCOUNT_SECRET
+        generateValue: true
+      - key: CRANK_TOKEN
+        generateValue: true
+      - key: GATEWAY_PRIVATE_KEY
+        sync: false
+      - key: SELLER_PRIVATE_KEY
+        sync: false

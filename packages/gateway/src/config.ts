@@ -124,7 +124,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   return {
     port,
     publicUrl: (env.PUBLIC_URL || env.RENDER_EXTERNAL_URL || `http://localhost:${port}`).replace(/\/$/, ''),
-    webUrl: (env.WEB_URL || 'http://localhost:5173').replace(/\/$/, ''),
+    webUrl: (env.WEB_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/$/, ''),
     mode,
     // One database per deployment: a fresh local chain never sees calls from an old one.
     dbPath: env.DB_PATH
