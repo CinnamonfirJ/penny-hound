@@ -157,6 +157,12 @@ export async function createContext(cfg: Config, log: (m: string) => void = cons
   const gateway = new Gateway(cfg, store, settlement, attester);
   const crank = new Crank(store, settlement, log);
   const accounts = new Accounts(store, cfg, log);
+  // PINNED_ACCOUNTS="Name=ck_test_…;Other=ck_test_…" (test networks only): accounts that must survive a lost database.
+  for (const entry of (process.env.PINNED_ACCOUNTS ?? '').split(';').map((e) => e.trim()).filter(Boolean)) {
+    const i = entry.lastIndexOf('=');
+    const a = accounts.pin(entry.slice(0, i), entry.slice(i + 1).trim());
+    log(`accounts: pinned "${a.name}" (wallet ${a.walletAddress})`);
+  }
 
   return {
     cfg,

@@ -34,6 +34,10 @@ services:
         sync: false
       - key: DEMO_FUNDER_PRIVATE_KEY
         sync: false
+      # Test networks only: accounts recreated with the same key and wallet at every boot, because the free plan
+      # has no disk. Format: Name=ck_test_…;Other=ck_test_… (e.g. the ClinicCart store's key).
+      - key: PINNED_ACCOUNTS
+        sync: false
       # The Vercel site's address, for receipt links (e.g. https://pennyhound.vercel.app).
       - key: WEB_URL
         sync: false

@@ -31,6 +31,8 @@ export function publicAccount(a: AccountRow): PublicAccount {
 }
 
 const hashKey = (key: string) => createHash('sha256').update(key).digest('hex');
+/** The wallet of a pinned test account, derived from its key so it survives a lost database. */
+export const pinnedWalletKey = (apiKey: string) => '0x' + createHash('sha256').update('pennyhound-pinned-wallet:' + apiKey).digest('hex');
 
 export class Accounts {
   private readonly secret: Buffer;
@@ -141,6 +143,32 @@ export class Accounts {
     };
     this.store.insertAccount(account);
     return { account, apiKey };
+  }
+
+  /**
+   * Test networks only: make sure an account with this exact API key exists (PINNED_ACCOUNTS). Hosts without a disk
+   * lose their database on restart; a pinned account comes back with the same key and, because its wallet is derived
+   * from the key, the same wallet and the same escrow balance. Never used on real-money deployments.
+   */
+  pin(name: string, apiKey: string): AccountRow {
+    if (!this.cfg.testToken) throw new Error('PINNED_ACCOUNTS is only allowed on test-token networks');
+    if (!/^ck_test_[0-9a-f]{48}$/.test(apiKey)) throw new Error('PINNED_ACCOUNTS: each key must look like ck_test_ + 48 hex characters');
+    const existing = this.store.accountByKeyHash(hashKey(apiKey));
+    if (existing) return existing;
+    const wallet = new Wallet(pinnedWalletKey(apiKey));
+    const account: AccountRow = {
+      id: 'acc_' + createHash('sha256').update('pinned:' + apiKey).digest('hex').slice(0, 16),
+      name: name.trim().slice(0, 60) || 'My workspace',
+      keyHash: hashKey(apiKey),
+      keyPrefix: apiKey.slice(0, this.keyPrefix().length + 6),
+      walletAddress: wallet.address,
+      walletKeyEnc: this.encrypt(wallet.privateKey),
+      maxPrice: '1000000',
+      ownerAddress: null,
+      createdAt: nowSec(),
+    };
+    this.store.insertAccount(account);
+    return account;
   }
 
   rotate(a: AccountRow): string {
