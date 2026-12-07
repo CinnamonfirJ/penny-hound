@@ -4,8 +4,39 @@
     {
       "name": "clause",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["scripts/dev.mjs"],
+      "runtimeArgs": [
+        "scripts/dev.mjs"
+      ],
       "port": 5173
+    },
+    {
+      "name": "gateway-testnet-8899",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "tsx",
+        "packages/gateway/src/index.ts"
+      ],
+      "port": 8899,
+      "env": {
+        "PORT": "8899",
+        "DEMO_SELLER_PORT": "4200",
+        "DEMO_SELLER_ADMIN_PORT": "4201",
+        "DEPLOYMENT_FILE": "packages/contracts/deployments/xlayerTestnet.json",
+        "DB_PATH": "C:/Users/JESSE/AppData/Local/Temp/claude/a794b57dde001e00/1d902b4f-fc6d-429e-8d27-f2bef1c45eb7/scratchpad/t8899.db",
+        "WEB_URL": "http://localhost:5173",
+        "PUBLIC_URL": "http://localhost:8899"
+      }
+    },
+    {
+      "name": "cliniccart",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "C:/Users/JESSE/Documents/Github Repo/cliniccart",
+        "run",
+        "dev"
+      ],
+      "port": 5180
     }
   ]
 }

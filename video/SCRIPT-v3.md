@@ -7,10 +7,10 @@ About 330 words. At a relaxed, conversational pace that's about 2:10 of speech, 
 ---
 
 **[H · ClinicCart: order stopped]** *≈ 9 s*
-> Hey everyone, this is PennyHound. This AI buyer was about to spend nineteen hundred dollars on medical gloves. It didn't, and I'll show you why.
+> This AI buyer was about to spend nineteen hundred dollars on medical gloves. It didn't, and I'll show you why.
 
 **[P · Slide: the problem]** *≈ 15 s*
-> AI agents pay for things on their own now, with x402. And x402 proves you paid. It never proves you got what you paid for. So one bad one-cent answer can wreck a nineteen-hundred-dollar order, and nobody's watching.
+> AI agents pay for things on their own now, with x402. And x402 proves you paid. It never proves you got what you paid for. So a single bad one-cent answer can wreck a nineteen-hundred-dollar order, and nobody's watching.
 
 **[R · Research papers]** *≈ 6 s*
 > A May 2026 paper found five ways agents pay and still get nothing.

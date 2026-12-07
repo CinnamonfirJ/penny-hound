@@ -1,0 +1,361 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'Geist'; src: url('../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Geist Mono'; src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  :root { --bg:#0A0B12; --card:#111B2B; --card2:#16233A; --ink:#F5F2FF; --ink2:#D9D4EC; --muted:#9A98B5; --faint:#6B6A88; --rule:rgba(245,242,255,.10);
+          --violet:#A78BFA; --apricot:#FFB86B; --cyan:#65E6DF; --red:#FF6B6B; --green:#3DDC97; --ease:cubic-bezier(.32,.72,0,1); --io:cubic-bezier(.77,0,.175,1); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; color: var(--ink); font-family: 'Geist', system-ui, sans-serif; }
+  body.solid { background: var(--bg); }
+  body.clear { background: transparent; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.on { display: block; }
+  .bgfx { position: absolute; inset: 0; background:
+      radial-gradient(1100px 700px at 82% 12%, rgba(167,139,250,.16), transparent 60%),
+      radial-gradient(900px 640px at 8% 100%, rgba(101,230,223,.08), transparent 60%), var(--bg); }
+  .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(245,242,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(245,242,255,.035) 1px, transparent 1px);
+          background-size: 64px 64px; mask-image: radial-gradient(ellipse at 50% 40%, #000 30%, transparent 75%); }
+  .mono { font-family: 'Geist Mono', monospace; }
+  .kicker { font-family: 'Geist Mono', monospace; font-size: 22px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .kicker b { color: var(--violet); font-weight: 500; }
+
+  /* generic animation primitives, all driven by delay var --d (seconds) */
+  .rise { opacity: 0; animation: rise .7s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .pop { opacity: 0; animation: pop .55s var(--ease) both; animation-delay: calc(var(--d, 0) * 1s); }
+  .fade { opacity: 0; animation: fade .5s ease both; animation-delay: calc(var(--d, 0) * 1s); }
+  .out { animation: out .45s ease both; animation-delay: calc(var(--o, 0) * 1s); }
+  .wipe { clip-path: inset(0 100% 0 0); animation: wipe .7s var(--io) both; animation-delay: calc(var(--d, 0) * 1s); }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+  @keyframes pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes out { to { opacity: 0; transform: translateY(-14px); } }
+  @keyframes wipe { to { clip-path: inset(0 0 0 0); } }
+  @keyframes drift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(167,139,250,.0); } 50% { box-shadow: 0 0 60px 6px rgba(167,139,250,.35); } }
+  @keyframes dash { to { stroke-dashoffset: 0; } }
+  @keyframes travel { from { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { offset-distance: 100%; opacity: 0; } }
+  @keyframes strike { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-10px); } 40% { transform: translateX(10px); } 60% { transform: translateX(-6px); } 80% { transform: translateX(6px); } }
+  @keyframes flash { 0% { background: rgba(255,184,107,.0); } 30% { background: rgba(255,184,107,.55); } 100% { background: rgba(255,184,107,.18); } }
+
+  /* ───────── P · the problem ───────── */
+  #P .wrap { position: absolute; inset: 0; padding: 110px 150px; display: flex; flex-direction: column; }
+  #P .agents { display: flex; gap: 22px; margin-top: 34px; }
+  #P .agent { display: flex; align-items: center; gap: 14px; padding: 16px 22px; border-radius: 16px; background: var(--card); border: 1px solid var(--rule); font-size: 26px; }
+  #P .agent i { width: 14px; height: 14px; border-radius: 50%; background: var(--violet); box-shadow: 0 0 16px var(--violet); }
+  #P .agent .pay { font-family: 'Geist Mono', monospace; font-size: 20px; color: var(--cyan); padding: 4px 10px; border-radius: 8px; background: rgba(101,230,223,.1); }
+  #P .lines { margin-top: 70px; display: grid; gap: 26px; }
+  #P .line { font-size: 84px; font-weight: 650; letter-spacing: -.045em; line-height: 1.05; display: flex; align-items: center; gap: 30px; }
+  #P .line .mark { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; font-size: 44px; flex: none; }
+  #P .yes .mark { background: rgba(61,220,151,.14); color: var(--green); border: 2px solid rgba(61,220,151,.5); }
+  #P .no .mark { background: rgba(255,107,107,.12); color: var(--red); border: 2px solid rgba(255,107,107,.5); }
+  #P .no em { font-style: normal; color: var(--apricot); }
+  #P .stakes { position: absolute; left: 150px; right: 150px; bottom: 110px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 40px; }
+  #P .box { padding: 34px 40px; border-radius: 24px; background: var(--card); border: 1px solid var(--rule); }
+  #P .box .k { font-family: 'Geist Mono', monospace; font-size: 20px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  #P .box .v { font-size: 76px; font-weight: 700; letter-spacing: -.04em; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  #P .box.small .v { color: var(--apricot); }
+  #P .box.big { border-color: rgba(255,107,107,.45); background: linear-gradient(180deg, rgba(255,107,107,.10), rgba(255,107,107,.03)); }
+  #P .box.big .v { color: var(--red); }
+  #P .arrow { font-size: 64px; color: var(--muted); }
+  #P .nobody { position: absolute; right: 150px; top: 120px; font-family: 'Geist Mono', monospace; font-size: 24px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; display: flex; align-items: center; gap: 14px; }
+  #P .nobody i { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 14px var(--red); }
+
+  /* ───────── S · how it works ───────── */
+  #S .head { position: absolute; left: 150px; top: 96px; }
+  #S .head h2 { font-size: 76px; font-weight: 650; letter-spacing: -.045em; margin-top: 18px; line-height: 1.04; }
+  #S .head h2 .x { color: var(--cyan); } #S .head h2 .t { color: var(--violet); }
+  #S .node { position: absolute; padding: 26px 30px; border-radius: 22px; background: var(--card); border: 1px solid var(--rule); font-size: 34px; font-weight: 600; letter-spacing: -.02em; }
+  #S .node small { display: block; font-family: 'Geist Mono', monospace; font-weight: 400; font-size: 18px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-top: 8px; }
+  #S .buyer { left: 150px; top: 560px; width: 270px; }
+  #S .escrow { left: 560px; top: 520px; width: 360px; border-color: rgba(101,230,223,.5); background: linear-gradient(180deg, rgba(101,230,223,.12), rgba(101,230,223,.03)); }
+  #S .escrow .lock { position: absolute; right: 24px; top: 24px; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: rgba(101,230,223,.16); color: var(--cyan); font-size: 26px; }
+  #S .server { left: 1060px; top: 330px; width: 300px; opacity: .9; }
+  #S .server .x { position: absolute; left: -6%; right: -6%; top: 50%; height: 5px; border-radius: 4px; background: var(--red); transform-origin: left; transform: scaleX(0); animation: strike .45s var(--io) both; animation-delay: calc(var(--d2) * 1s); }
+  #S .server.gone { animation: fade .5s ease both reverse; }
+  #S .circuit { left: 1060px; top: 540px; width: 380px; border-color: rgba(167,139,250,.6); background: linear-gradient(180deg, rgba(167,139,250,.18), rgba(167,139,250,.04)); }
+  #S .circuit.glow { animation: rise .7s var(--ease) both, pulse 2.4s ease-in-out infinite; animation-delay: calc(var(--d) * 1s), calc(var(--d) * 1s + .7s); }
+  #S .circuit .gates { display: flex; gap: 8px; margin-top: 16px; }
+  #S .circuit .gates i { width: 26px; height: 18px; border-radius: 5px; background: rgba(167,139,250,.35); }
+  #S .ins { position: absolute; left: 1060px; top: 800px; display: flex; gap: 18px; }
+  #S .chip { padding: 12px 20px; border-radius: 999px; font-family: 'Geist Mono', monospace; font-size: 22px; border: 1px solid var(--rule); background: var(--card2); }
+  #S .bit { position: absolute; left: 1490px; top: 560px; width: 150px; height: 150px; border-radius: 28px; display: grid; place-items: center; font-family: 'Geist Mono', monospace; font-size: 96px; font-weight: 700; border: 2px solid rgba(167,139,250,.6); background: var(--card); }
+  #S .outs { position: absolute; left: 1490px; top: 760px; display: grid; gap: 16px; }
+  #S .res { padding: 16px 24px; border-radius: 16px; font-size: 30px; font-weight: 600; display: flex; gap: 16px; align-items: center; background: var(--card); border: 1px solid var(--rule); }
+  #S .res b { font-family: 'Geist Mono', monospace; font-size: 34px; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; }
+  #S .res.pay b { background: rgba(101,230,223,.16); color: var(--cyan); } #S .res.pay { border-color: rgba(101,230,223,.45); }
+  #S .res.ref b { background: rgba(255,184,107,.16); color: var(--apricot); } #S .res.ref { border-color: rgba(255,184,107,.45); }
+  #S svg.wires { position: absolute; inset: 0; }
+  #S svg.wires path { fill: none; stroke: rgba(245,242,255,.22); stroke-width: 3; stroke-dasharray: 600; stroke-dashoffset: 600; animation: dash .9s var(--io) both; }
+  #S .coin { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFE1B8, var(--apricot)); box-shadow: 0 0 22px rgba(255,184,107,.8);
+             offset-path: path('M 420 640 C 480 640 500 620 560 620'); animation: travel 1.1s var(--io) both; }
+  #S .tx { position: absolute; left: 520px; top: 470px; width: 1270px; height: 520px; border: 2px dashed rgba(101,230,223,.55); border-radius: 30px; }
+  #S .tx span { position: absolute; left: 30px; top: -22px; padding: 6px 16px; background: var(--bg); color: var(--cyan); font-family: 'Geist Mono', monospace; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; }
+
+  /* ───────── X · proof ───────── */
+  #X .wrap { position: absolute; inset: 0; padding: 86px 130px; }
+  #X .bar { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+  #X .tag { padding: 10px 18px; border-radius: 999px; font-family: 'Geist Mono', monospace; font-size: 21px; border: 1px solid var(--rule); background: var(--card); color: var(--ink2); }
+  #X .tag.live { color: var(--green); border-color: rgba(61,220,151,.45); background: rgba(61,220,151,.08); }
+  #X .tag.live::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green); margin-right: 10px; }
+  #X .term { margin-top: 36px; border-radius: 24px; background: #070910; border: 1px solid var(--rule); box-shadow: 0 40px 80px -40px rgba(0,0,0,.8); overflow: hidden; }
+  #X .term .tb { display: flex; gap: 10px; padding: 16px 22px; border-bottom: 1px solid var(--rule); align-items: center; }
+  #X .term .tb i { width: 13px; height: 13px; border-radius: 50%; background: #2a2f3d; }
+  #X .term .tb span { margin-left: 12px; font-family: 'Geist Mono', monospace; font-size: 18px; color: var(--faint); }
+  #X .term .body { padding: 30px 34px; font-family: 'Geist Mono', monospace; font-size: 27px; line-height: 1.55; }
+  #X .cmd { color: var(--ink2); } #X .cmd .p { color: var(--violet); } #X .cmd .fn { color: var(--cyan); }
+  #X .bytes { display: grid; grid-template-columns: repeat(21, 1fr); gap: 8px; margin: 22px 0 18px; }
+  #X .by { text-align: center; padding: 10px 0; border-radius: 9px; font-size: 24px; background: rgba(245,242,255,.04); border: 1px solid transparent; }
+  #X .by.v { color: #c7b8ff; } #X .by.s { color: #8ff0ea; } #X .by.g { color: #ffd09a; } #X .by.h { border-color: rgba(101,230,223,.55); }
+  #X .by.sw { transition: none; }
+  #X .legend { display: flex; gap: 26px; font-size: 19px; color: var(--muted); }
+  #X .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; }
+  #X .ret { display: flex; align-items: center; gap: 22px; margin-top: 18px; }
+  #X .ret .big { font-size: 64px; font-weight: 700; width: 96px; height: 96px; border-radius: 20px; display: grid; place-items: center; }
+  #X .ret.zero .big { color: var(--apricot); background: rgba(255,184,107,.12); border: 2px solid rgba(255,184,107,.55); }
+  #X .ret.one .big { color: var(--cyan); background: rgba(101,230,223,.12); border: 2px solid rgba(101,230,223,.55); }
+  #X .ret .lbl { font-family: 'Geist', sans-serif; font-size: 36px; font-weight: 600; }
+  #X .err { color: var(--red); }
+  #X .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  #X .bitnote { margin-top: 8px; font-size: 21px; color: var(--apricot); }
+
+  /* ───────── N / E ───────── */
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  #N h2 { font-size: 92px; font-weight: 650; letter-spacing: -.045em; }
+  #N h2 .x { color: var(--cyan); }
+  #N .cards { display: flex; gap: 22px; margin-top: 56px; }
+  #N .card { padding: 26px 30px; border-radius: 20px; background: var(--card); border: 1px solid var(--rule); text-align: left; min-width: 360px; }
+  #N .card .k { font-family: 'Geist Mono', monospace; font-size: 18px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+  #N .card .v { font-size: 32px; margin-top: 10px; font-weight: 600; }
+  #N .card .v.mono { font-size: 26px; color: var(--ink2); }
+  #N .next { margin-top: 56px; font-size: 40px; color: var(--ink2); display: flex; gap: 18px; align-items: center; }
+  #N .next b { padding: 8px 18px; border-radius: 999px; background: rgba(167,139,250,.14); color: var(--violet); font-family: 'Geist Mono', monospace; font-size: 24px; letter-spacing: .1em; text-transform: uppercase; }
+  #E .hound { width: 380px; animation: drift 5s ease-in-out infinite; }
+  #E h1 { font-size: 88px; font-weight: 650; letter-spacing: -.045em; line-height: 1.08; margin-top: 26px; }
+  #E h1 .m { color: var(--apricot); }
+  #E .logo { font-size: 54px; font-weight: 700; letter-spacing: -.03em; margin-top: 34px; } #E .logo span { color: var(--apricot); }
+  #E .foot { margin-top: 26px; font-family: 'Geist Mono', monospace; font-size: 24px; color: var(--muted); display: flex; gap: 26px; }
+  #E .foot b { color: var(--ink2); font-weight: 500; }
+
+  /* ───────── overlays on footage (transparent) ───────── */
+  .ov { position: absolute; }
+  .glass { background: rgba(10,11,18,.86); color: var(--ink); border: 1px solid rgba(245,242,255,.14); box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); backdrop-filter: blur(12px); }
+  .title-card { left: 90px; bottom: 90px; padding: 34px 44px; border-radius: 26px; max-width: 1100px; }
+  .title-card .k { font-family: 'Geist Mono', monospace; font-size: 20px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  .title-card h1 { font-size: 70px; font-weight: 650; letter-spacing: -.04em; line-height: 1.05; margin-top: 10px; }
+  .title-card h1 .m { color: var(--apricot); }
+  .stamp { right: 120px; top: 130px; padding: 18px 34px; border-radius: 16px; font-size: 64px; font-weight: 800; letter-spacing: -.02em; color: var(--red); border: 5px solid var(--red); background: rgba(10,11,18,.82); transform: rotate(-6deg); }
+  .stamp.pop { animation-name: stampin; }
+  @keyframes stampin { from { opacity: 0; transform: rotate(-6deg) scale(1.6); } to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+  .pill { padding: 16px 26px; border-radius: 999px; font-size: 30px; font-weight: 600; display: inline-flex; align-items: center; gap: 16px; }
+  .pill b { font-family: 'Geist Mono', monospace; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; }
+  .pill.one b { background: rgba(101,230,223,.2); color: var(--cyan); }
+  .pill.zero b { background: rgba(255,184,107,.2); color: var(--apricot); }
+  .stack-tr { right: 70px; top: 120px; display: grid; gap: 16px; justify-items: end; }
+  .facts { right: 70px; top: 140px; padding: 26px 30px; border-radius: 22px; display: grid; gap: 14px; min-width: 520px; }
+  .facts .k { font-family: 'Geist Mono', monospace; font-size: 19px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .facts .f { display: flex; justify-content: space-between; font-size: 30px; font-weight: 550; }
+  .facts .f span:last-child { font-family: 'Geist Mono', monospace; color: var(--cyan); }
+  .saved { left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 50px 70px; border-radius: 34px; text-align: center; }
+  .saved .a { font-size: 120px; font-weight: 800; letter-spacing: -.05em; color: var(--green); }
+  .saved .b { font-size: 44px; color: var(--ink2); margin-top: 6px; }
+  .saved .b b { color: var(--apricot); }
+  .lower { left: 90px; bottom: 80px; padding: 20px 30px; border-radius: 18px; font-size: 34px; font-weight: 600; display: flex; gap: 16px; align-items: center; }
+  .lower i { width: 14px; height: 14px; border-radius: 50%; background: var(--green); box-shadow: 0 0 14px var(--green); }
+  .dim { position: absolute; inset: 0; background: rgba(5,6,10,.55); }
+</style>
+</head>
+<body>
+<!-- P · 15.6 s, starts at VO 8.0 -->
+<section class="scene" id="P" data-dur="15.6">
+  <div class="bgfx"></div><div class="grid"></div>
+  <div class="wrap">
+    <div class="kicker rise" style="--d:.2"><b>[01]</b> The problem</div>
+    <div class="agents">
+      <div class="agent rise" style="--d:.5"><i></i>research agent <span class="pay">$0.01 · x402</span></div>
+      <div class="agent rise" style="--d:.8"><i></i>buying agent <span class="pay">$0.01 · x402</span></div>
+      <div class="agent rise" style="--d:1.1"><i></i>pricing agent <span class="pay">$0.01 · x402</span></div>
+    </div>
+    <div class="lines">
+      <div class="line yes rise" style="--d:5.1"><span class="mark">✓</span>x402 proves you paid.</div>
+      <div class="line no rise" style="--d:7.4"><span class="mark">✕</span>It never proves you <em>&nbsp;got it.</em></div>
+    </div>
+  </div>
+  <div class="nobody fade" style="--d:14.2"><i></i>nobody is watching</div>
+  <div class="stakes">
+    <div class="box small rise" style="--d:9.7"><div class="k">one bad answer</div><div class="v">$0.01</div></div>
+    <div class="arrow fade" style="--d:10.6">→</div>
+    <div class="box big rise" style="--d:12.0"><div class="k">wrecks the order</div><div class="v" data-count="0:1900:12.1:1.0" data-fmt="usd0">$0</div></div>
+  </div>
+</section>
+
+<!-- S · 25.0 s, starts at VO 30.2 -->
+<section class="scene" id="S" data-dur="25">
+  <div class="bgfx"></div><div class="grid"></div>
+  <div class="head">
+    <div class="kicker rise" style="--d:.3"><b>[02]</b> How PennyHound works</div>
+    <h2 class="rise" style="--d:.7">Escrow on <span class="x">X Layer</span>.<br />Verdict by <span class="t">TapeOut</span>.</h2>
+  </div>
+  <svg class="wires" viewBox="0 0 1920 1080">
+    <path d="M 920 620 C 980 620 1000 640 1060 640" style="animation-delay: 9.4s" />
+    <path d="M 1440 640 L 1490 640" style="animation-delay: 17.0s" />
+  </svg>
+  <div class="tx fade" style="--d:22.6"><span>one X Layer transaction</span></div>
+  <div class="node buyer rise" style="--d:1.7">Buyer<small>AI agent · pays $0.01</small></div>
+  <div class="coin" style="animation-delay: 2.4s"></div>
+  <div class="node escrow rise" style="--d:2.3"><span class="lock">🔒</span>Escrow<small>USDC waits · X Layer</small></div>
+  <div class="node server rise" style="--d:6.8; --d2:7.6">Our server<small>doesn't decide</small><span class="x"></span></div>
+  <div class="node circuit rise glow" style="--d:8.9">TapeOut circuit<small>public · anyone can run it</small><div class="gates"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+  <div class="ins">
+    <span class="chip rise" style="--d:13.2">promised</span>
+    <span class="chip rise" style="--d:15.3">delivered</span>
+  </div>
+  <div class="bit pop" style="--d:16.8" data-flip="16.8:0,17.4:1,17.9:0,18.4:1,20.7:0">1</div>
+  <div class="outs">
+    <div class="res pay rise" style="--d:18.4"><b>1</b>pays the seller</div>
+    <div class="res ref rise" style="--d:20.7"><b>0</b>refunds the buyer</div>
+  </div>
+</section>
+
+<!-- X · 22.5 s, starts at VO 95.0 -->
+<section class="scene" id="X" data-dur="22.5">
+  <div class="bgfx"></div>
+  <div class="wrap">
+    <div class="bar">
+      <span class="tag live rise" style="--d:.2">X Layer mainnet · chain 196</span>
+      <span class="tag rise" style="--d:.4" id="xproc">TapeOut processor</span>
+      <span class="tag rise" style="--d:.6" id="xcirc">circuit</span>
+    </div>
+    <div class="term rise" style="--d:1.0">
+      <div class="tb"><i></i><i></i><i></i><span>eth_call · read-only · anyone can run this</span></div>
+      <div class="body">
+        <div class="cmd wipe" style="--d:2.2"><span class="p">›</span> processor.<span class="fn">eval</span>(circuit, <span id="xlabel">the 41 bytes from the receipt</span>)</div>
+        <div class="bytes" id="xbytes"></div>
+        <div class="legend fade" style="--d:3.4"><span><i style="background:#c7b8ff"></i>buyer voucher</span><span><i style="background:#8ff0ea"></i>seller receipt</span><span><i style="background:#ffd09a"></i>gateway &amp; service</span></div>
+        <div class="row2">
+          <div>
+            <div class="ret zero pop" style="--d:9.6"><span class="big">0</span><span class="lbl">refund the buyer</span></div>
+          </div>
+          <div>
+            <div class="ret one pop" style="--d:14.0"><span class="big">1</span><span class="lbl">pay the seller</span></div>
+            <div class="bitnote fade" style="--d:11.0" id="xbitnote">delivered fingerprint swapped for the one the seller sealed</div>
+          </div>
+        </div>
+        <div class="cmd wipe" style="--d:17.9; margin-top: 26px"><span class="p">›</span> escrow.<span class="fn">owner</span>()</div>
+        <div class="err fade" style="--d:20.3" id="xowner">execution reverted · there is no owner</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- N · 6.5 s, starts at VO 131.8 -->
+<section class="scene" id="N" data-dur="6.5">
+  <div class="bgfx"></div><div class="grid"></div>
+  <div class="center">
+    <div class="kicker rise" style="--d:.1"><b>[03]</b> Live today</div>
+    <h2 class="rise" style="--d:.4">Live on <span class="x">X Layer mainnet</span></h2>
+    <div class="cards">
+      <div class="card rise" style="--d:.9"><div class="k">ClauseEscrow</div><div class="v mono">0x0c2a…5CF0</div></div>
+      <div class="card rise" style="--d:1.1"><div class="k">TapeOut circuits</div><div class="v">#14 sealed · #15 band</div></div>
+      <div class="card rise" style="--d:1.3"><div class="k">Settles in</div><div class="v">native USDC</div></div>
+    </div>
+    <div class="next rise" style="--d:3.2"><b>Next</b>pilots with procurement teams</div>
+  </div>
+</section>
+
+<!-- E · 6.2 s, starts at VO 138.3 -->
+<section class="scene" id="E" data-dur="6.2">
+  <div class="bgfx"></div>
+  <div class="center">
+    <img class="hound pop" style="--d:.0" src="../packages/web/public/brand/hound-leap.webp" />
+    <h1><span class="rise" style="--d:.4; display:inline-block">x402 proves you paid.</span><br /><span class="rise m" style="--d:2.3; display:inline-block">PennyHound makes sure you got it.</span></h1>
+    <div class="logo rise" style="--d:3.6">Penny<span>Hound</span></div>
+    <div class="foot fade" style="--d:4.0"><span>escrow on <b>X Layer</b></span><span>verdicts by <b>TapeOut</b></span><span>refunds by default</span></div>
+  </div>
+</section>
+
+<!-- ───── overlays (transparent, composited on footage) ───── -->
+<section class="scene" id="oH" data-dur="8.0">
+  <div class="ov title-card glass rise" style="--d:.9"><div class="k">ClinicCart · AI purchasing</div><h1>About to spend <span class="m">$1,900</span><br />on medical gloves.</h1></div>
+  <div class="ov stamp pop" style="--d:5.9">IT DIDN'T.</div>
+</section>
+<section class="scene" id="oC1" data-dur="14.4">
+  <div class="ov facts glass rise" style="--d:9.6">
+    <div class="k">Before the order · via PennyHound</div>
+    <div class="f rise" style="--d:10.6"><span>Exchange rate</span><span>1¢</span></div>
+    <div class="f rise" style="--d:10.9"><span>Batch certificate</span><span>1¢</span></div>
+    <div class="f rise" style="--d:11.2"><span>Import duties</span><span>1¢</span></div>
+  </div>
+</section>
+<section class="scene" id="oC2" data-dur="19.9">
+  <div class="ov stack-tr">
+    <div class="pill one glass rise" style="--d:4.8"><b>1</b>rate on time, in range · seller paid</div>
+    <div class="pill zero glass rise" style="--d:13.0"><b>0</b>not the sealed certificate · refunded</div>
+    <div class="pill zero glass rise" style="--d:17.5"><b>0</b>duty API crashed · refunded</div>
+  </div>
+</section>
+<section class="scene" id="oC3" data-dur="5.5">
+  <div class="dim fade" style="--d:.1"></div>
+  <div class="ov saved glass pop" style="--d:.3"><div class="a" data-count="0:1900:1.9:.8" data-fmt="usd0">$0</div><div class="b">saved · it cost <b>1 cent</b></div></div>
+</section>
+<section class="scene" id="oV" data-dur="8.4">
+  <div class="ov lower glass rise" style="--d:3.6"><i></i>Read straight from X Layer, in your browser</div>
+</section>
+<section class="scene" id="oC4" data-dur="5.9">
+  <div class="ov stack-tr">
+    <div class="pill one glass rise" style="--d:2.4"><b>1</b>exchange rate</div>
+    <div class="pill one glass rise" style="--d:2.6"><b>1</b>batch certificate</div>
+    <div class="pill one glass rise" style="--d:2.8"><b>1</b>import duties</div>
+  </div>
+</section>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  const id = q.get('scene');
+  const el = document.getElementById(id);
+  el.classList.add('on');
+  document.body.className = id.startsWith('o') ? 'clear' : 'solid';
+  // Proof data (real mainnet results), passed as JSON in ?proof=
+  if (id === 'X' && q.get('proof')) {
+    const p = JSON.parse(q.get('proof'));
+    document.getElementById('xproc').textContent = `TapeOut processor ${p.processor.slice(0, 6)}…${p.processor.slice(-4)}`;
+    document.getElementById('xcirc').textContent = `circuit #${p.circuit}`;
+    const g = document.getElementById('xbytes');
+    p.bytes.forEach((b, i) => {
+      const d = document.createElement('div');
+      const k = p.swap.idx.indexOf(i);
+      d.className = `by ${p.kinds[i]}${p.hot.includes(i) ? ' h' : ''}`;
+      const at = p.swap.at + k * 0.09;
+      d.style.animation = k < 0 ? `pop .55s var(--ease) both ${2.6 + i * 0.03}s` : `pop .55s var(--ease) both ${2.6 + i * 0.03}s, flash .6s ease both ${at}s`;
+      if (k >= 0) { d.dataset.flip = `${at}:${p.swap.to[k]}`; d.classList.add('sw'); d.style.setProperty('--at', at + 's'); }
+      d.textContent = b;
+      g.appendChild(d);
+    });
+  }
+  // Number counters and value flips are pure functions of t.
+  const counters = [...document.querySelectorAll('.on [data-count]')].map((e) => {
+    const [a, b, t0, dur] = e.dataset.count.split(':').map(Number);
+    return { e, a, b, t0, dur, fmt: e.dataset.fmt };
+  });
+  const flips = [...document.querySelectorAll('.on [data-flip]')].map((e) => ({ e, steps: e.dataset.flip.split(',').map((s) => s.split(':')), orig: e.textContent }));
+  const ease = (p) => 1 - Math.pow(1 - p, 3);
+  window.setT = (t) => {
+    for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000; }
+    for (const c of counters) {
+      const p = Math.max(0, Math.min(1, (t - c.t0) / c.dur));
+      const v = c.a + (c.b - c.a) * ease(p);
+      c.e.textContent = '$' + Math.round(v).toLocaleString('en-US');
+    }
+    for (const f of flips) {
+      let v = f.orig;
+      for (const [at, val] of f.steps) if (t >= Number(at)) v = val;
+      f.e.textContent = v;
+    }
+  };
+  window.DUR = Number(el.dataset.dur);
+</script>
+</body>
+</html>
