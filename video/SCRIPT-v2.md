@@ -57,8 +57,8 @@
 |---|---|
 | "Every call it settles … decided by a circuit, in the same transaction" | The gateway settles with `settleBatch`, which calls `eval()` before moving funds (`ClauseEscrow._settle`). Commit 920ac24. |
 | "No owner, no pause, no upgrade" | `ClauseEscrow.sol` line 12; no owner function, no proxy. `owner()` reverts because the function doesn't exist. |
-| Rate paid, certificate refunded, duty refunded | Mainnet services 2, 3 and 4. Lot `NTR-2611-C` ships a different certificate; `dest=GH` drops the connection. Both are scripted demo sellers and are labelled as such. |
-| "plus a penalty from the seller's bond" | **Only if a bond is posted on mainnet** services 3 and 4 before recording. Without a bond, cut "plus a penalty from the seller's bond" and "bond paid out". |
+| Rate paid, certificate refunded, duty refunded | Mainnet services 6, 7 and 8 (native USDC). Lot `NTR-2611-C` ships a different certificate; `dest=GH` drops the connection. Both are scripted demo sellers and are labelled as such. |
+| "plus a penalty from the seller's bond" | **Only if a bond is posted on mainnet** services 7 and 8 before recording. Without a bond, cut "plus a penalty from the seller's bond" and "bond paid out". |
 | "One bit flips the verdict" | `eval()` on the TapeOut processor (a read call) with the receipt's 41 bytes, then the same bytes with one bit of the response hash flipped. Not two settled calls. |
 | "Track records go up" | `_settle` increments `reputation(serviceId).paid`. |
 | $2.85, $4,760 and $41,800 MRR | 15 bps of $1,900; 20 teams × 200 orders × $600 × 0.15% + 40 × $29; 200 teams likewise + 200 × $29. |

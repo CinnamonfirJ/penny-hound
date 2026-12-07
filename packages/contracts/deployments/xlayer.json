@@ -8,7 +8,7 @@
   "deployBlock": 77880749,
   "escrow": "0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0",
   "processor": "0x9e2849c04a513fe64db07521cbe52d078d905c0e",
-  "token": "0x74b7f16337b8972027f6196a17a631ac6de26d22",
+  "token": "0xB6CEceAB302E2E4948951eE7843FC24E92933061",
   "treasury": "0xa239c880fd9E78DD808D7368C7D8242d63a421A2",
   "feeBps": 100,
   "disputeWindow": 120,
@@ -18,22 +18,24 @@
   },
   "services": {
     "fxSealed": {
-      "id": "1",
-      "template": "E"
+      "id": "5",
+      "template": "E",
+      "registerTx": "0xa90c5562550c5cbcb302ab9f62d197d497124d95e008b5df2aa515c2f0a299ed"
     },
     "fxLive": {
-      "id": "2",
-      "template": "B"
+      "id": "6",
+      "template": "B",
+      "registerTx": "0x28bdc74c952196c9286f4510cbd2322ba13350756bf07866d534c4d9a2ed5514"
     },
     "batchCert": {
-      "id": "3",
+      "id": "7",
       "template": "E",
-      "registerTx": "0xef0f057079a5f654f54f534452b42bc02c81d7d4bde72eb8378d3ba8ac9b8cba"
+      "registerTx": "0xfb3ec9c20330d5156352de28fa56054638a5fa3b163ed923f7a59f2a081b3d0c"
     },
     "landedCost": {
-      "id": "4",
+      "id": "8",
       "template": "B",
-      "registerTx": "0x3c6556d64d6cb1b0d3ef6fa6d14e6bf596cca213f57033df09eb1fc0dabc32f7"
+      "registerTx": "0xecc6b1b0846d929188634433bf489ffafaf443a8c79c7222681150eaed53641f"
     }
   },
   "gateway": "0x74bF628BDA32e664c7e4Cf052783ac3F3a6d7BF1",
@@ -47,5 +49,28 @@
     "feeBps": 100,
     "deployedAt": "2026-12-07T13:23:49.505Z",
     "deployBlock": 77880795
+  },
+  "previous": {
+    "token": "0x74b7f16337b8972027f6196a17a631ac6de26d22",
+    "services": {
+      "fxSealed": {
+        "id": "1",
+        "template": "E"
+      },
+      "fxLive": {
+        "id": "2",
+        "template": "B"
+      },
+      "batchCert": {
+        "id": "3",
+        "template": "E",
+        "registerTx": "0xef0f057079a5f654f54f534452b42bc02c81d7d4bde72eb8378d3ba8ac9b8cba"
+      },
+      "landedCost": {
+        "id": "4",
+        "template": "B",
+        "registerTx": "0x3c6556d64d6cb1b0d3ef6fa6d14e6bf596cca213f57033df09eb1fc0dabc32f7"
+      }
+    }
   }
 }
