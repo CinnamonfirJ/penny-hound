@@ -4,17 +4,37 @@
 
 > **Name note.** PennyHound is the product brand. The on-chain protocol keeps its original name, **Clause** (`ClauseEscrow`, the `@clause/*` packages and the seller-protocol headers such as `X-Clause-Value`), because contracts and integrations depend on those identifiers. Customer-facing API headers are `X-PennyHound-*`.
 
-**Refunds for x402 machine payments on X Layer.** Every paid API call locks its price in an on-chain escrow pot. Rules fixed before the payment decide where it goes: delivered as promised → seller paid; not → buyer refunded. Disputes are settled by a public NAND circuit in TapeOut's TAP-02 format, not by a company.
+**PennyHound adds the missing guarantee to agent payments: delivery.** x402 lets an AI agent pay per API call, but once the money moves there's no recourse if the service fails. Research on x402 shows agents can pay and still get nothing ([Five Attacks on x402](https://arxiv.org/abs/2605.11781)). PennyHound closes that gap:
 
-> **Status (Dec 4, 2026).**
-> - **Complete and tested on a local EVM chain:** the end-to-end product (website, gateway, seller, keeper, terminal agent, escrow) with real transactions in a test token.
-> - **Verified against the live X Layer TapeOut processor:** the TapeOut integration (ABI, netlist format, bit order).
-> - **Not done:**
->   - taping the two circuits out on X Layer (needs 2,550 transistor tokens + 0.0026 OKB);
->   - deploying to X Layer testnet or mainnet;
->   - publishing on DeWEB.
->
-> Every verdict on screen says which processor produced it. Details: [docs/FINAL_IMPLEMENTATION_REPORT.md](docs/FINAL_IMPLEMENTATION_REPORT.md).
+- **Escrow per call.** Every x402 payment is held in an escrow contract on X Layer, in native USDC, until the call is checked.
+- **Every call judged by a TapeOut circuit.** The escrow passes 41 signed bytes (what was promised, what was delivered, and when) to a TapeOut circuit on X Layer mainnet: **#14** checks that a document is exactly the one the seller sealed, and **#15** checks that a value is within tolerance. One bit comes back: 1 pays the seller, 0 refunds the buyer, in the same transaction. The escrow has no owner, so nobody can overrule it.
+- **Automatic refunds.** If the API is down, late or returns the wrong data, the buyer is refunded with no clicks and no support ticket.
+- **Seller bonds.** Sellers stake a bond, and each failure pays a penalty out of it to the buyer.
+- **Public track record.** Each API's bond and its paid, refunded and disputes-lost counts are on-chain.
+- **No wallet needed.** Sign up with just a name and get an API key; PennyHound holds the wallet.
+- **Checkable receipts.** Every call links each step to its X Layer transaction, and a Verify page reads the chain directly from your browser.
+- **ERC-8183 evaluator.** PennyHound also judges [ERC-8183](https://eips.ethereum.org/EIPS/eip-8183) agent jobs; a provider who fails loses part of their bond.
+
+Built with x402, X Layer, TapeOut circuits (TAP-02) and native USDC. **Live on X Layer mainnet.**
+
+## Hackathon submission (TapeOut × X Layer)
+
+| | |
+|---|---|
+| **Live app (mainnet)** | https://pennyhound-mainnet.onrender.com |
+| **Try it free (testnet)** | https://penny-hound.onrender.com |
+| **Demo store using PennyHound** | https://cliniccart.pxxl.click (ClinicCart, medical supplies) |
+| **TapeOut processor** (X Layer 196) | [`0x9e2849c04a513fe64db07521cbe52d078d905c0e`](https://www.okx.com/web3/explorer/xlayer/address/0x9e2849c04a513fe64db07521cbe52d078d905c0e) |
+| **Circuit IDs** | **14** (Template E, exact document, 984 gates) · **15** (Template B, value within tolerance, 1,566 gates) |
+| **ClauseEscrow** (native USDC) | [`0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0`](https://www.okx.com/web3/explorer/xlayer/address/0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0) |
+| **TapeOut features used** | TapeOut circuits on X Layer, `eval()` in the settlement path of every call, on-chain data read by receipts / Verify / badge; static site ready for X Layer DeWEB |
+| **Users** | teams running AI agents that buy per call; small API sellers (FX, KYC, airtime, supplier data) |
+| **Revenue** | 1% protocol fee on paid calls (live on-chain); proposed: paid Provably Refundable listings, hosted gateway plans |
+| **New during the event** | TapeOut circuits 14/15 taped out, every call settled through `eval()`, seller bonds and reputation, ERC-8183 evaluator, product website, testnet + mainnet deployments, native USDC, ClinicCart + MCP server |
+
+Full write-up: target users and how we reach them, why they pay and keep using it, a dated list of what was added, and the research. See **[docs/HACKATHON.md](docs/HACKATHON.md)**. All addresses and transactions: [SUBMISSION.md](SUBMISSION.md).
+
+**Research:** [Five Attacks on x402 Agentic Payment Protocol (arXiv:2605.11781)](https://arxiv.org/abs/2605.11781) · [Quantifying Trust: Financial Risk Management for Trustworthy AI Agents (arXiv:2604.03976)](https://arxiv.org/abs/2604.03976) · [ERC-8183: Agentic Commerce](https://eips.ethereum.org/EIPS/eip-8183)
 
 ## Use it (no Web3 knowledge needed)
 
@@ -64,7 +84,7 @@ The technical tools (live demo, rule tester, on-chain verifier, seller console) 
 
 ## The problem
 
-An AI agent buying data over x402 pays first and hopes. When the API is down, returns garbage, or answers after the data went stale, the money is gone: no chargeback, no support desk for a $0.01 call. *Illustrative:* 1,000,000 calls a month at 1% failure and $0.01 per call is $100 a month paid for nothing.
+An AI agent buying data over x402 pays first and hopes. When the API is down, returns garbage, or answers after the data went stale, the money is gone: no chargeback, no support desk for a $0.01 call. 1,000,000 calls a month at 1% failure and $0.01 per call is $100 a month paid for nothing.
 
 **Who it's for:** agents and their operators buying per-call APIs, and the small API businesses selling to them: FX and financial data, KYC and identity lookups, airtime and telecom (built with Nigerian and African developer businesses in mind). Sellers get a **Provably Refundable** badge that anyone can check on-chain.
 
@@ -73,6 +93,8 @@ An AI agent buying data over x402 pays first and hopes. When the API is down, re
 - **Proposed, no billing built:** paid "Provably Refundable" listings.
 
 ## How a call works
+
+On the hosted gateways every call is settled with `settleBatch`: the escrow builds the 41-byte input, calls the TapeOut circuit's `eval()`, and pays or refunds in the same transaction. The pot flow below (open → claim → confirm / dispute) is still supported; there the circuit decides disputes.
 
 ```
  Agent (x402 client)          Gateway                       Seller API           ClauseEscrow (X Layer)        Circuit processor
@@ -114,11 +136,11 @@ Full answers: [docs/JUDGES_QA.md](docs/JUDGES_QA.md). Design decisions: [docs/DE
 
 | Component | Role | Status | Evidence |
 |---|---|---|---|
-| **TapeOut** (TAP-02) | evaluates disputes | ABI, netlist format and bit order **verified against the live X Layer processor** (256/256 outputs). Netlists exported in TAP-02 format and **accepted in a dry-run tape-out**. Not yet taped out (needs transistor tokens) | `npm run tap02:live`, `npm run tapeout`, `packages/core/fixtures/`, [docs/TAPE-X-INTEGRATION.md](docs/TAPE-X-INTEGRATION.md) |
-| **Tap02Processor** (Clause) | local / pre-tape-out evaluator | runs the same TAP-02 bytes and ABI on-chain; reproduces the live outputs; labelled "not the TapeOut processor" | `packages/contracts/test/Tap02.test.cjs` |
-| **X Layer** | settlement chain | **live on testnet (1952)** with real payment, refund and circuit-dispute transactions; mainnet (196) configured, **not deployed** (waits on the TapeOut tape-out) | [SUBMISSION.md](SUBMISSION.md), [docs/TESTNET_DEMO.md](docs/TESTNET_DEMO.md) |
+| **TapeOut** (TAP-02) | judges every call | **Live on X Layer mainnet:** circuits **14** (Template E) and **15** (Template B) taped out on processor `0x9e28…5c0e`; 10,008/10,008 reference vectors match | [docs/HACKATHON.md](docs/HACKATHON.md), `scripts/verify-processor.cjs` |
+| **Tap02Processor** (Clause) | local and testnet evaluator | runs the same TAP-02 bytes and ABI; used on the local chain and X Layer testnet, labelled "not the TapeOut processor" | `packages/contracts/test/Tap02.test.cjs` |
+| **X Layer** | settlement chain | **mainnet (196):** escrow on native USDC, services 5–8. **Testnet (1952):** real payment, refund and circuit-verdict transactions | [SUBMISSION.md](SUBMISSION.md), [docs/TESTNET_DEMO.md](docs/TESTNET_DEMO.md) |
 | **DeWEB / TapeKit** | hosting the site | static build with relative paths and hash routing; **not published** | `npm run build` → `packages/web/dist` |
-| **ERC-8183** (draft) | agent job escrow | `AgenticCommerce` + `PennyHoundEvaluator` (the TAP-02 circuit is the evaluator; bond slashed on reject). **Live on X Layer testnet**, 2 real jobs run. Not wired into the gateway or website | [docs/ERC-8183.md](docs/ERC-8183.md), `test/ERC8183.test.cjs` |
+| **ERC-8183** (draft) | agent job escrow | `AgenticCommerce` + `PennyHoundEvaluator` (the TAP-02 circuit is the evaluator; bond slashed on reject). Deployed on X Layer mainnet; 2 real jobs run on testnet. Not wired into the gateway or website | [docs/ERC-8183.md](docs/ERC-8183.md), `test/ERC8183.test.cjs` |
 | **x402** | payment protocol | 402 → signed voucher → response, `exact`-shaped requirement + `clause` extension. Settlement is via escrow pots: a disclosed deviation, not a claim of full x402 compliance | `packages/core/src/x402.ts` |
 
 ## Quick start (local, nothing to configure)
@@ -187,6 +209,7 @@ Add `--verbose` for each call's evidence and 41-byte input, `--fault drift` for 
 ## Documentation
 
 - [END_TO_END_TESTING_GUIDE.md](docs/END_TO_END_TESTING_GUIDE.md): step-by-step manual test of the whole site
+- [HACKATHON.md](docs/HACKATHON.md): submission write-up (circuits, links, users, revenue, what was added, research)
 - [DEMO_WALKTHROUGH.md](docs/DEMO_WALKTHROUGH.md): 3-minute recording script
 - [TEST_RESULTS.md](docs/TEST_RESULTS.md): what was run and what passed
 - [JUDGES_QA.md](docs/JUDGES_QA.md): technical, security and commercial answers
@@ -197,8 +220,8 @@ Add `--verbose` for each call's evidence and 41-byte input, `--fault drift` for 
 
 ## Known limitations
 
-- **TapeOut:** the circuits are not yet taped out on X Layer; until they are, disputes run on Clause's `Tap02Processor`.
-- **Deployment:** live on X Layer testnet only; no mainnet deployment and no DeWEB publish yet.
+- **TapeOut:** mainnet uses TapeOut circuits 14/15; the local chain and testnet use Clause's `Tap02Processor` (same TAP-02 bytes).
+- **Deployment:** live on X Layer mainnet and testnet; the recorded payment and refund transactions are on testnet. Not yet published on DeWEB.
 - **Gateway trust:** the gateway is trusted for `statusOK` and, within ±3 s of the seller's signed send time, for arrival. It can force refunds (grief a seller), never theft. Gateway + seller collusion on timing is possible.
 - **Evaluator outage:** if the processor is unavailable for a whole dispute window, the seller is paid (D29).
 - **Billing:** no billing for listings, no seller accounts, no withdrawal UI (the contract supports a 15-minute delayed withdraw).

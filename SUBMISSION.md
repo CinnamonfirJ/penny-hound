@@ -4,17 +4,17 @@ Fill these in only with real, verifiable values. **Do not** substitute local res
 
 | Item | Value | How to get it | Status |
 |---|---|---|---|
-| Processor contract address (X Layer) | — | `npm run tapeout -- --network xlayer` with `TAPEOUT_SEND=yes` prints it | pending tape-out (needs 2,550 transistor tokens + 0.0026 OKB) |
-| Circuit ID: Template E | — | same | pending |
-| Circuit ID: Template B | — | same | pending |
-| ClauseEscrow address (X Layer 196) | — | `npm run deploy:xlayer -w @clause/contracts` → `deployments/xlayer.json` | pending |
+| Processor contract address (X Layer) | `0x9e2849c04a513fe64db07521cbe52d078d905c0e` | `npm run tapeout -- --network xlayer` | ✅ taped out |
+| Circuit ID: Template E | 14 | same | ✅ |
+| Circuit ID: Template B | 15 | same | ✅ |
+| ClauseEscrow address (X Layer 196) | `0x0c2a2739Fe03aF5659BA11f630c7e5eF33345CF0` | `deployments/xlayer.json` | ✅ |
 | `tape://` name | — | DeWEB publish of `packages/web/dist` | pending |
-| Gateway URL | — | DEPLOYMENT_GUIDE §B.5 | pending |
+| Gateway URL | https://pennyhound-mainnet.onrender.com (testnet: https://penny-hound.onrender.com) | DEPLOYMENT_GUIDE §B.5 | ✅ |
 | Features used | TapeOut circuit adjudication (TAP-02 netlists), X Layer, DeWEB/TapeKit-ready static site | — | — |
 
 ## Live on X Layer mainnet (chain 196), Dec 7, 2026
 
-Disputes are judged by TapeOut's processor on X Layer mainnet: both TAP-02 circuits were taped out on it, and all 10,008 reference vectors return the same verdict from it (`verify-processor.cjs`: 0 mismatches, 0 errors). The token is USDC.
+Disputes are judged by TapeOut's processor on X Layer mainnet: both TAP-02 circuits were taped out on it, and all 10,008 reference vectors return the same verdict from it (`verify-processor.cjs`: 0 mismatches, 0 errors). The token is Circle's native USDC ([`0xB6CE…3061`](https://www.okx.com/web3/explorer/xlayer/address/0xB6CEceAB302E2E4948951eE7843FC24E92933061)). Every call is settled through `settleBatch`, which calls the circuit's `eval()` and pays or refunds in the same transaction.
 
 | Item | Value |
 |---|---|
@@ -24,7 +24,7 @@ Disputes are judged by TapeOut's processor on X Layer mainnet: both TAP-02 circu
 | TapeOut processor | [0x9e2849c0…5c0e](https://www.okx.com/web3/explorer/xlayer/address/0x9e2849c04a513fe64db07521cbe52d078d905c0e) |
 | Circuit 14 = Template E (984 gates), tape-out tx | [0xbf4c73e7…7152](https://www.okx.com/web3/explorer/xlayer/tx/0xbf4c73e79f645bc404935586d43fff290fa36ac142f93de6a188c45d66327152) |
 | Circuit 15 = Template B (1,566 gates), tape-out tx | [0x1343f2b5…b2ef](https://www.okx.com/web3/explorer/xlayer/tx/0x1343f2b54beb91904158ced602811dd2323cb8bc4fb8a3f0a162fa45d022b2ef) |
-| Services | 1 = FX sealed (circuit 14), 2 = FX live (circuit 15) |
+| Services (native USDC) | 5 = FX sealed (circuit 14), 6 = FX live (circuit 15), 7 = batch certificate (circuit 14), 8 = landed cost (circuit 15). Earlier ids 1–4 used a bridged token and are kept in `deployments/xlayer.json` under `previous` |
 | ERC-8183 job escrow / evaluator | [0x19a61547…0915](https://www.okx.com/web3/explorer/xlayer/address/0x19a61547C6Cd4A3b8836c922922d91130AB40915) / [0x06483382…A32E](https://www.okx.com/web3/explorer/xlayer/address/0x064833828463a28742b34748069cb948e3cbA32E) |
 | Measured `eval` gas on TapeOut | Template E ~2.41M, Template B ~3.74M |
 | Payment tx / refund tx | pending: the demo wallet needs USDC first |
@@ -53,10 +53,8 @@ Demo script for this deployment: [docs/TESTNET_DEMO.md](docs/TESTNET_DEMO.md).
 | TapeOut compatibility | 256/256 live outputs of X Layer TapeOut circuit 1 reproduced by Clause's evaluator and by `Tap02Processor` (`packages/core/fixtures/`); dry-run `tapeout` of Template E accepted up to the transistor burn (needs 984) | ✅ verified read-only |
 | Measured gas | `Tap02Processor.eval`: Template E 278,293, Template B 385,811 (incl. 21k base) on Hardhat. Local pot flow: open 164,593, signed-failure refund 56,441. Live TapeOut eval gas not measured (TAP-02 reports ~2,317 gas/gate) | partial |
 | Tests | see `docs/TEST_RESULTS.md` | ✅ |
-| Live links | — | pending deployment |
+| Live links | https://pennyhound-mainnet.onrender.com · https://penny-hound.onrender.com · https://cliniccart.pxxl.click | ✅ |
 
 ## Description
 
-- **Product:** a refund layer for x402 machine payments. Each call's price is locked in an on-chain escrow pot; a public TAP-02 NAND circuit settles disputes.
-- **Users:** AI-agent operators buying per-call APIs; API sellers (FX, KYC, airtime, financial data) who want agents to trust them.
-- **Reach / revenue / retention:** none yet. Fill these from real sellers only.
+The full submission write-up is in [docs/HACKATHON.md](docs/HACKATHON.md). It covers the product, the circuits and processor, access links, the TapeOut features used, target users and how we reach them, the revenue model, why users pay and keep using it, what was added during the event, and the research.
